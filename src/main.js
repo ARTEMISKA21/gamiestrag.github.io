@@ -127,4 +127,3 @@ async function start(){
   }catch(e){$("connection").textContent="Firebase не настроен";log("Ошибка запуска: "+e.message);}
 }
 start();
-
