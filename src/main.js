@@ -1,4 +1,4 @@
-import "./style.css";р
+import "./style.css";
 import { World3D } from "./world/World3D.js";
 import {
   BUILDINGS, RESOURCE_NAMES, createInitialState, migrateState, applyCommand,
