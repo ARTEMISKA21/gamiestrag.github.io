@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111827" />
+    <title>gamiestrag</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">G</span><div><b>gamiestrag</b><small>Война за новые земли</small></div></div>
+        <div class="top-actions">
+          <span id="connection" class="status">Подключение…</span>
+          <button id="saveBtn" class="secondary">Сохранить</button>
+        </div>
+      </header>
+      <main class="layout">
+        <aside class="panel left-panel">
+          <h2>Командование</h2>
+          <label class="field-label" for="roomInput">Игровая комната</label>
+          <div class="room-row"><input id="roomInput" value="world-1" maxlength="24"><button id="joinBtn">Войти</button></div>
+          <p class="hint">Передай друзьям одинаковый код комнаты.</p>
+          <div class="player-card"><span class="dot"></span><div><b id="playerName">Игрок</b><small id="playerId">Вход в игру…</small></div></div>
+          <hr>
+          <h3>Строительство</h3>
+          <div class="build-list">
+            <button class="build-btn active" data-build="house"><span>⌂</span><b>Дом</b><small>50 дерева</small></button>
+            <button class="build-btn" data-build="farm"><span>♧</span><b>Ферма</b><small>40 дерева</small></button>
+            <button class="build-btn" data-build="barracks"><span>⚑</span><b>Казармы</b><small>80 дерева · 40 камня</small></button>
+            <button class="build-btn" data-build="factory"><span>⚙</span><b>Завод</b><small>120 дерева · 100 камня</small></button>
+            <button class="build-btn" data-build="fort"><span>▥</span><b>Укрепление</b><small>60 дерева · 80 камня</small></button>
+          </div>
+          <p class="hint">Выбери постройку и нажми на свободное место карты.</p>
+          <hr>
+          <h3>Армия</h3>
+          <button id="trainBtn" class="wide">＋ Нанять пехоту <small>(30 еды · 20 золота)</small></button>
+          <p class="hint">Выбери юнита, затем кликни по карте, чтобы отдать приказ перемещения.</p>
+        </aside>
+        <section class="game-area">
+          <div class="resourcebar">
+            <div>🪵 <b id="wood">200</b><small>Дерево</small></div>
+            <div>🪨 <b id="stone">150</b><small>Камень</small></div>
+            <div>🌾 <b id="food">120</b><small>Еда</small></div>
+            <div>🪙 <b id="gold">100</b><small>Золото</small></div>
+            <div class="population">Население: <b id="population">0</b></div>
+          </div>
+          <div id="game"></div>
+          <div class="map-help">ЛКМ: выбрать / разместить · ПКМ: отменить выбор · Колесо: масштаб · Перетаскивание: камера</div>
+        </section>
+        <aside class="panel right-panel">
+          <h2>Сводка</h2>
+          <div class="stat"><span>Территория</span><b id="territory">1 сектор</b></div>
+          <div class="stat"><span>Постройки</span><b id="buildingCount">0</b></div>
+          <div class="stat"><span>Отряды</span><b id="unitCount">0</b></div>
+          <hr>
+          <h3>События</h3>
+          <div id="log" class="log"><p>Добро пожаловать в gamiestrag.</p></div>
+          <hr>
+          <h3>Цель</h3>
+          <p class="hint">Развивай поселение, добывай ресурсы, создавай армию и захватывай нейтральные земли. Это ранняя игровая сборка — функции будут расширяться.</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
