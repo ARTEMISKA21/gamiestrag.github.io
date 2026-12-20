@@ -1,9 +1,18 @@
 {
-  "name": "gamiestrag",
-  "version": "0.1.0",
+  "name": "gamiestrag-world-city-v3",
   "private": true,
+  "version": "0.3.0",
   "type": "module",
-  "scripts": {"dev":"vite","build":"vite build","preview":"vite preview"},
-  "dependencies": {"firebase":"^11.10.0","phaser":"^3.90.0"},
-  "devDependencies": {"vite":"^6.3.5"}
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^11.10.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
 }
