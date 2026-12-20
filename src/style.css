@@ -10,3 +10,4 @@ button,input{font:inherit}button{border:0;border-radius:9px;padding:10px 12px;ba
 .stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #263449;font-size:11px;color:#9aabc0}.stat b{color:#e5e7eb}.log{font-size:11px;color:#9fb0c6;line-height:1.45;max-height:230px;overflow:auto}.log p{margin:0 0 8px;padding-left:9px;border-left:2px solid #3b82f6}
 @media(max-width:1050px){.layout{grid-template-columns:220px minmax(350px,1fr)}.right-panel{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.right-panel h2{grid-column:1/-1}.right-panel hr{display:none}}
 @media(max-width:700px){.layout{display:flex;flex-direction:column;padding:8px}.left-panel{order:2}.game-area{order:1}.right-panel{order:3;display:block}.topbar{padding:0 12px}.status{display:none}#game{height:58vh;min-height:360px}.resourcebar>div{padding:5px 8px}.resourcebar .population{margin-left:0}.build-list{grid-template-columns:repeat(3,1fr)}}
+
