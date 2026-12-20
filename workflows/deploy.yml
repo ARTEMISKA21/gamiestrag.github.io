@@ -1,4 +1,4 @@
-name: Deploy gamiestrag
+name: Deploy gamiestragр
 on:
   push:
     branches: [main]
