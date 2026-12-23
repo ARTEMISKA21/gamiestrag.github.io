@@ -110,18 +110,18 @@
 
     /* Large lower-left party popper + full-screen celebration blast. */
     .party-popper { position:fixed; z-index:12; left:14px; bottom:14px; width:190px; height:220px; opacity:0; pointer-events:none; transform-origin:20% 90%; }
-    .party-popper .cone { position:absolute; left:8px; bottom:0; width:82px; height:158px; border:3px solid #f8d98b; border-radius:14px 14px 24px 24px; background:repeating-linear-gradient(135deg,#a52e3e 0 15px,#f6d58e 15px 27px); clip-path:polygon(0 0,100% 0,50% 100%); transform:rotate(42deg); filter:drop-shadow(0 0 13px #f7d88cbb); }
-    .party-popper .burst { position:absolute; left:92px; top:0; width:24px; height:24px; border-radius:50%; background:#fff1b7; box-shadow:0 0 32px 18px #ffd879,0 0 70px 32px #ff9f3d; opacity:0; }
+    .party-popper .cone { position:absolute; left:8px; bottom:0; width:82px; height:158px; border:3px solid #f8d98b; border-radius:14px 14px 24px 24px; background:repeating-linear-gradient(135deg,#a52e3e 0 15px,#f6d58e 15px 27px); clip-path:polygon(0 0,100% 0,50% 100%); transform:rotate(42deg); }
+    .party-popper .burst { position:absolute; left:92px; top:0; width:28px; height:28px; border-radius:50%; background:radial-gradient(circle,#fffbe0 0 12%,#ffd879 35%,#ff9f3d 58%,transparent 72%); opacity:0; }
     .party-popper .confetti { position:absolute; left:100px; top:18px; width:10px; height:17px; border-radius:2px; opacity:0; background:var(--confetti); }
     .celebration-blast { position:fixed; z-index:11; inset:0; overflow:hidden; pointer-events:none; opacity:0; }
-    .celebration-blast .flash { position:absolute; inset:-20%; opacity:0; background:radial-gradient(ellipse at 9% 88%,#fff7c8aa 0%,#ffc65b55 12%,#ff7b3b22 30%,transparent 62%); }
-    .celebration-blast .wave { position:absolute; left:7%; bottom:7%; width:12vmin; height:12vmin; border:3px solid #ffe6a2; border-radius:50%; box-shadow:0 0 25px #ffc75e99,inset 0 0 25px #ffc75e66; opacity:0; }
-    .blast-piece { position:absolute; left:7%; bottom:7%; width:var(--w); height:var(--h); border-radius:2px; background:var(--c); opacity:0; box-shadow:0 0 8px color-mix(in srgb,var(--c),transparent 25%); }
-    .blast-piece.star { width:auto; height:auto; background:none; box-shadow:none; color:var(--c); font-size:var(--w); text-shadow:0 0 12px currentColor; }
+    .celebration-blast .flash { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at 9% 88%,#fff7c899 0%,#ffc65b44 18%,transparent 55%); }
+    .celebration-blast .wave { position:absolute; left:7%; bottom:7%; width:12vmin; height:12vmin; border:2px solid #ffe6a2; border-radius:50%; opacity:0; }
+    .blast-piece { position:absolute; left:7%; bottom:7%; width:var(--w); height:var(--h); border-radius:2px; background:var(--c); opacity:0; }
+    .blast-piece.star { width:auto; height:auto; background:none; color:var(--c); font-size:var(--w); }
     body.party-time .celebration-blast { opacity:1; }
     body.party-time .celebration-blast .flash { animation:fullFlash 1.15s .72s ease-out both; }
     body.party-time .celebration-blast .wave { animation:shockwave 1.5s .72s ease-out both; }
-    body.party-time .blast-piece { animation:blastAcross 3.2s .78s cubic-bezier(.12,.62,.22,1) both; }
+    body.party-time .blast-piece { animation:blastAcross 2.35s .78s cubic-bezier(.12,.62,.22,1) both; }
     body.party-time .party-popper { animation:popperShow .35s .35s ease-out forwards, popperKick .62s .55s ease-in-out both; }
     body.party-time .party-popper .burst { animation:burstFlash .7s .82s ease-out both; }
     body.party-time .party-popper .confetti { animation:confettiFly 1.9s .82s cubic-bezier(.12,.65,.25,1) both; }
@@ -144,7 +144,7 @@
     @keyframes burstFlash { 0% { opacity:0; transform:scale(.2) } 22% { opacity:1; transform:scale(3.5) } 100% { opacity:0; transform:scale(5.5) } }
     @keyframes confettiFly { 0% { opacity:1; transform:translate(0,0) rotate(0) scale(.5) } 65% { opacity:1 } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1) } }
     @keyframes fullFlash { 0% { opacity:0 } 12% { opacity:1 } 100% { opacity:0 } }
-    @keyframes shockwave { 0% { opacity:.95; transform:scale(.2) } 100% { opacity:0; transform:scale(24) } }
+    @keyframes shockwave { 0% { opacity:.85; transform:scale(.2) } 100% { opacity:0; transform:scale(13) } }
     @keyframes blastAcross { 0% { opacity:0; transform:translate(0,0) rotate(0) scale(.3) } 8% { opacity:1 } 75% { opacity:1 } 100% { opacity:0; transform:translate(var(--tx),var(--ty)) rotate(var(--spin)) scale(1) } }
     @media(max-width:520px) {
       .scene{padding-top:120px}
@@ -157,9 +157,15 @@
       .wire{filter:none}
       .bulb{box-shadow:0 0 4px 1px var(--c),0 0 8px 1px color-mix(in srgb,var(--c),transparent 45%)}
     }
+    @media(max-width:520px) {
+      .party-popper .cone { border-width:2px; }
+      .party-popper .burst { background:radial-gradient(circle,#fffbe0 0 18%,#ffd879 42%,transparent 72%); }
+      .celebration-blast .wave { border-width:1.5px; }
+    }
     @media(prefers-reduced-motion:reduce) {
       .flake,.bulb{animation:none!important}
       .garland.pulling .pull{animation:cordSway 1.15s ease-in-out both}
+      body.party-time .blast-piece { animation-duration:1.4s; }
     }
   </style>
 </head>
@@ -265,7 +271,7 @@
     // Snow and garland are independent from Firebase and always render.
     const snow = document.getElementById("snow");
     const isSmallScreen = window.matchMedia("(max-width: 520px)").matches;
-    const snowCount = isSmallScreen ? 32 : 72;
+    const snowCount = isSmallScreen ? 24 : 48;
     for (let i = 0; i < snowCount; i++) {
       const flake = document.createElement("span");
       flake.className = "flake";
@@ -281,7 +287,7 @@
     // Build a broad confetti shower that bursts from the lower-left corner.
     const blast = document.getElementById("celebrationBlast");
     const blastColors = ["#ffe08a", "#ff6d73", "#7de4c0", "#9bd5ff", "#e9a7ff", "#fff4d1", "#ff9b55"];
-    const blastCount = isSmallScreen ? 54 : 96;
+    const blastCount = isSmallScreen ? 18 : 34;
     for (let i = 0; i < blastCount; i++) {
       const piece = document.createElement("i");
       piece.className = "blast-piece" + (i % 9 === 0 ? " star" : "");
@@ -296,7 +302,7 @@
       piece.style.setProperty("--h", (7 + i % 13) + "px");
       piece.style.setProperty("--c", blastColors[i % blastColors.length]);
       if (i % 9 === 0) piece.textContent = "✦";
-      piece.style.animationDelay = (0.78 + (i % 12) * 0.035) + "s";
+      piece.style.animationDelay = (0.78 + (i % 7) * 0.025) + "s";
       blast.appendChild(piece);
     }
 
