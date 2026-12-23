@@ -167,9 +167,31 @@
       .garland.pulling .pull{animation:cordSway 1.15s ease-in-out both}
       body.party-time .blast-piece { animation-duration:1.4s; }
     }
+
+    /* Startup gate: reveal the page only after its local background and fonts are ready. */
+    #startupLoader { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:#071b18; color:#f8d98b; transition:opacity .35s ease,visibility .35s ease; }
+    #startupLoader .loader-inner { display:flex; flex-direction:column; align-items:center; gap:15px; font:14px Georgia,serif; letter-spacing:.08em; }
+    #startupLoader .loader-ring { width:42px; height:42px; border:2px solid #f8d98b33; border-top-color:#f8d98b; border-radius:50%; animation:loaderSpin .85s linear infinite; }
+    #startupLoader.done { opacity:0; visibility:hidden; pointer-events:none; }
+    @keyframes loaderSpin { to { transform:rotate(360deg) } }
+    body:not(.site-ready) .flake, body:not(.site-ready) .bulb { animation-play-state:paused!important; }
+    body:not(.site-ready) .scene { visibility:hidden; }
+    /* Keep envelope motion on compositor-friendly transform/opacity layers. */
+    .panel { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
+    .panel.opening { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
+    .panel.opening { will-change:background; }
+    .panel.opening .envelope-scene { will-change:transform,opacity; transform:translateZ(0); }
+    .panel.opening .letter-paper, .panel.opening .envelope-flap { will-change:transform,opacity; backface-visibility:hidden; }
+    .envelope-flap { filter:none; }
+    .envelope-outline path { filter:none; }
+    @media(max-width:520px) {
+      .panel.opening { width:min(430px,94vw); height:280px; }
+      .panel.opening .letter-paper { box-shadow:0 3px 12px #0004; }
+    }
   </style>
 </head>
 <body>
+  <div id="startupLoader" role="status" aria-live="polite"><div class="loader-inner"><span class="loader-ring"></span><span>Загружаем новогоднее чудо…</span></div></div>
   <div class="shade"></div>
   <div class="snow" id="snow"></div>
   <div class="garland" id="garland" aria-label="Новогодняя гирлянда">
@@ -412,6 +434,37 @@
       if (/^[0-9]$/.test(event.key)) addDigit(event.key);
       if (event.key === "Backspace") document.getElementById("delete").click();
     });
+  </script>
+
+  <script>
+    // Wait for the embedded (offline) background, fonts and first paint before enabling the UI.
+    (async function startupGate(){
+      const loader = document.getElementById('startupLoader');
+      const finish = () => {
+        document.body.classList.add('site-ready');
+        requestAnimationFrame(() => requestAnimationFrame(() => loader && loader.classList.add('done')));
+        setTimeout(() => loader && loader.remove(), 650);
+      };
+      try {
+        const imagePromises = [];
+        const bg = getComputedStyle(document.body).backgroundImage;
+        const match = bg.match(/url\(["']?(data:image\/[^"')]+)["']?\)/i);
+        if (match && match[1]) {
+          const img = new Image();
+          img.src = match[1];
+          imagePromises.push(typeof img.decode === 'function' ? img.decode().catch(() => {}) : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
+        }
+        document.querySelectorAll('img').forEach(img => {
+          if (img.complete) return;
+          imagePromises.push(typeof img.decode === 'function' ? img.decode().catch(() => {}) : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
+        });
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await Promise.all(imagePromises);
+        // Give the browser two frames to build the initial layers before interaction.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      } catch (_) { /* Never block the page if a browser lacks a preload feature. */ }
+      finish();
+    })();
   </script>
 </body>
 </html>
