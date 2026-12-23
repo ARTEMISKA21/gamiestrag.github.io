@@ -1,82 +1,316 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111a16">
-  <title>GAMIESTRAG — World & City</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b18">
+  <title>Happy New Year</title>
+  <style>
+    :root { --gold:#f8d98b; --cream:#fff8e9; --green:#0b3028; }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; overflow:hidden; color:var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        linear-gradient(180deg,rgba(2,17,18,.48),rgba(2,20,17,.72)),
+        url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=2000&q=85") center/cover fixed,
+        #071b18;
+    }
+    .shade { position:fixed; inset:0; background:radial-gradient(ellipse at center,transparent 10%,rgba(0,0,0,.4) 100%); pointer-events:none }
+    .snow { position:fixed; inset:-10vh 0 0; pointer-events:none; z-index:2; overflow:hidden }
+    .flake { position:absolute; top:-12px; color:#fff; opacity:.85; text-shadow:0 0 8px white; animation:fall linear infinite }
+    @keyframes fall { to { transform:translate3d(var(--drift),110vh,0) rotate(360deg) } }
+    .scene { position:relative; z-index:3; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:145px 18px 34px }
+    .garland { position:fixed; z-index:8; top:0; left:0; width:100%; height:180px; pointer-events:none }
+    .wire { position:absolute; inset:0; width:100%; height:180px; overflow:visible; filter:drop-shadow(0 2px 2px #0008) }
+    .wire path { fill:none; stroke:#30251d; stroke-width:3.2; stroke-linecap:round }
+    .wire .wire-highlight { stroke:#9b8060; stroke-width:1; opacity:.65; transform:translateY(-1px) }
+    .bulb { position:absolute; top:var(--y); left:var(--x); width:13px; height:19px; padding:0; border:0; border-radius:48% 48% 46% 46%; transform:translateX(-50%); background:radial-gradient(circle at 34% 24%,#fff 0 7%,var(--c) 31%,color-mix(in srgb,var(--c),#281b20 34%) 100%); box-shadow:0 0 5px 1px var(--c),0 0 15px 3px color-mix(in srgb,var(--c),transparent 35%); animation:blink var(--speed) ease-in-out infinite alternate; animation-delay:var(--delay); pointer-events:auto; cursor:pointer }
+    .bulb:before { content:""; position:absolute; width:7px; height:5px; background:linear-gradient(#b9a17c,#4b4032); top:-4px; left:3px; border-radius:2px 2px 0 0 }
+    .bulb:after { content:""; position:absolute; width:3px; height:5px; left:5px; top:-8px; background:#554332; border-radius:2px }
+    @keyframes blink { from { opacity:.48; filter:brightness(.78) } to { opacity:1; filter:brightness(1.35) } }
+    .pull { position:absolute; top:66px; left:82%; width:2px; height:49px; background:linear-gradient(90deg,#9b8060,#f6dfad,#9b8060); pointer-events:auto; cursor:pointer; border:0; padding:0; transform-origin:top; transition:transform .2s }
+    .pull:after { content:""; position:absolute; bottom:-10px; left:-6px; width:14px; height:14px; border:1px solid #e8cc8d; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff4d5,#c79a54 70%); box-shadow:0 0 9px #f7d88c88 }
+    .pull:hover { transform:rotate(5deg); background:#fff0c8 }
+    .garland.off .bulb { animation:none; opacity:.15; box-shadow:none; filter:grayscale(.8) }
+    .garland.off .pull { opacity:.65 }
+    .panel { width:min(390px,94vw); text-align:center; padding:27px 25px 24px; border:1px solid rgba(255,240,201,.34); border-radius:26px; background:rgba(4,28,24,.56); backdrop-filter:blur(9px); box-shadow:0 18px 60px #0008 }
+    h1.heading { margin:3px 0 25px; font-size:clamp(22px,5.6vw,30px); line-height:1.2; font-weight:normal; color:#fff5d8; text-shadow:0 2px 15px #000 }
+    .dots { display:flex; justify-content:center; gap:13px; margin:0 0 22px }
+    .dot {
+      position:relative; width:24px; height:24px; border:1.5px solid rgba(255,244,218,.9);
+      border-radius:50%; background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.015));
+      box-shadow:inset -3px -4px 7px #0003, inset 3px 3px 6px #ffffff18;
+      transition:background .18s, box-shadow .18s, transform .18s;
+    }
+    .dot:before { content:""; position:absolute; width:7px; height:4px; left:7px; top:-5px; border:1px solid #d7bd85; border-bottom:0; border-radius:3px 3px 0 0 }
+    .dot:after { content:""; position:absolute; width:6px; height:3px; left:4px; top:4px; border-radius:50%; background:#fff; opacity:.5; transform:rotate(-35deg) }
+    .dot.filled { background:radial-gradient(circle at 32% 28%,#fff8dc 0,#f6d88c 28%,#b77a38 100%); border-color:#fff0bd; box-shadow:0 0 13px #ffe4a8, inset -3px -4px 7px #80532266 }
+    .dot.filled:before { background:#d7bd85 }
+    .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:min(255px,100%); margin:auto }
+    button { font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+    .key { width:62px; height:62px; justify-self:center; border-radius:50%; border:1px solid rgba(255,239,204,.48); background:rgba(255,255,255,.07); color:#fff6e2; font:23px Georgia,serif; box-shadow:inset 0 0 15px #ffffff0a; transition:.16s }
+    .key:hover { background:rgba(255,255,255,.2); border-color:#ffe8b7; transform:translateY(-2px) }
+    .key:active { transform:scale(.94) }
+    .key.delete { font-size:23px; color:#f6d99d }
+    .key.confirm { color:#d7f0c9; font-size:27px; border-color:rgba(193,232,174,.58); background:rgba(143,190,126,.13) }
+    .key.confirm:hover { background:rgba(143,190,126,.28); border-color:#d7f0c9 }
+    .status { min-height:22px; margin:17px 0 0; font:13px Arial,sans-serif; color:#f5dfb2 }
+    .status.error { color:#ffb5a8 }
+    .status.success { color:#c6f2c9 }
+    .panel { position:relative; perspective:1000px; transition:width .65s ease,height .65s ease,padding .65s ease,border-radius .65s ease,background .65s ease }
+    .envelope-scene { display:none; position:absolute; z-index:auto; inset:0; overflow:visible; border-radius:12px; pointer-events:none; }
+    .panel.opening {
+      width:min(430px,94vw); height:280px; padding:0;
+      border:1px solid rgba(255,224,184,.8); border-radius:13px;
+      background:linear-gradient(145deg,#d65a58 0%,#b83b49 52%,#862638 100%);
+      box-shadow:0 20px 55px #0009, inset 0 1px 0 #ffffff55;
+      backdrop-filter:none; overflow:visible;
+      transform:translateY(0);
+    }
+    /* The original PIN panel itself becomes the envelope body. */
+    .panel.opening::before {
+      content:""; position:absolute; z-index:2; inset:0; border-radius:12px;
+      background:linear-gradient(145deg,#cf5153,#982b3d);
+      clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%);
+      box-shadow:inset 0 0 22px #57152255;
+      pointer-events:none;
+    }
+    .panel.opening > h1, .panel.opening > .dots, .panel.opening > .keypad, .panel.opening > .status { opacity:0; transform:scale(.88) translateY(-8px); pointer-events:none; transition:opacity .28s ease,transform .38s ease; }
+    .panel.opening .envelope-scene { display:block; animation:envelopeAppear .65s ease both; }\n    .panel.opening::after { content:""; position:absolute; z-index:5; left:50%; top:58%; width:34px; height:34px; transform:translate(-50%,-50%) rotate(45deg); border:2px solid #f5d58e; border-radius:50% 50% 4px 50%; opacity:1; pointer-events:none; animation:sealFade .35s .55s forwards; }\n    @keyframes sealFade { to { opacity:0; transform:translate(-50%,-50%) rotate(45deg) scale(.5); } }
+    .letter-paper { position:absolute; z-index:1; left:8%; right:8%; bottom:22px; height:218px; padding:22px 24px; color:#59432e; text-align:center; border-radius:7px; background:linear-gradient(145deg,#fffdf4,#f4e6c8); box-shadow:0 5px 22px #0005; transform:translateY(25px); opacity:0; }
+    .panel.opening .letter-paper { animation:letterRise 1.15s .48s cubic-bezier(.2,.8,.2,1) forwards; }
+    .letter-paper h2 { margin:5px 0 12px; font-size:27px; font-weight:normal; color:#8d3438; }
+    .letter-paper p { margin:0 auto; max-width:290px; font:15px/1.5 Georgia,serif; }
+    .letter-sparkle { color:#b88a43; letter-spacing:.35em; }
+    .letter-sign { margin-top:14px; color:#9a633d; font-style:italic; }
+    .envelope-front { position:absolute; z-index:3; left:0; right:0; bottom:0; height:72%; border-radius:8px 8px 13px 13px; background:linear-gradient(145deg,#c94e4e,#8e2938); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%); box-shadow:0 14px 35px #0007; }
+    .envelope-front:after { content:""; position:absolute; left:50%; top:53%; width:34px; height:34px; transform:translate(-50%,-50%) rotate(45deg); border:2px solid #f5d58e; border-radius:50% 50% 4px 50%; }
+    .envelope-flap { position:absolute; z-index:4; left:0; right:0; top:0; height:62%; transform-origin:top center; background:linear-gradient(160deg,#e16b63,#a52e3e); clip-path:polygon(0 0,100% 0,50% 100%); filter:drop-shadow(0 3px 4px #0005); backface-visibility:visible; }
+    .panel.opening .envelope-flap { animation:flapOpen .9s .72s ease-in-out forwards; }
+    @keyframes envelopeAppear { from { opacity:0; transform:translateY(18px) scale(.8) } to { opacity:1; transform:translateY(0) scale(1) } }
+    @keyframes letterRise { 0% { opacity:0; transform:translateY(25px) } 45% { opacity:1 } 100% { opacity:1; transform:translateY(-42px) } }
+    @keyframes flapOpen { to { transform:rotateX(180deg); z-index:0 } }
+    .notice { margin:13px 0 0; font:10px/1.45 Arial,sans-serif; color:#c6c0ad }
+    .footer { margin-top:28px; text-align:center; text-shadow:0 2px 12px #000 }
+    .date { font:12px Arial,sans-serif; letter-spacing:.3em; color:#f3dfb2 }
+    .happy { margin-top:7px; font-size:clamp(28px,6vw,40px); color:#fff3d4; font-style:italic }
+    .tree { position:fixed; bottom:-28px; right:2vw; width:min(29vw,250px); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a55); pointer-events:none; z-index:1 }
+    .tree circle { animation:ornamentGlow 2.4s ease-in-out infinite alternate }
+    @keyframes ornamentGlow { from { filter:brightness(.85) } to { filter:brightness(1.35) } }
+    @media(max-width:520px) { .scene{padding-top:120px}.tree{width:34vw;right:-5vw;opacity:.5}.panel{padding:22px 18px}.key{width:57px;height:57px} }
+  </style>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">G</div><div><strong>GAMIESTRAG</strong><small>ВОЙНА ЗА НОВЫЕ ЗЕМЛИ · WORLD & CITY</small></div></div>
-      <div class="resources">
-        <div class="resource"><span class="resource-symbol wood">W</span><div><b id="wood">220</b><small>Дерево</small></div></div>
-        <div class="resource"><span class="resource-symbol stone">S</span><div><b id="stone">160</b><small>Камень</small></div></div>
-        <div class="resource"><span class="resource-symbol food">F</span><div><b id="food">120</b><small>Еда</small></div></div>
-        <div class="resource"><span class="resource-symbol gold">G</span><div><b id="gold">100</b><small>Золото</small></div></div>
-      </div>
-      <div class="top-actions"><span class="connection"><i id="connectionDot"></i><span id="connectionText">Локальная игра</span></span><button class="primary-button" id="saveButton">Сохранить</button></div>
-    </header>
-
-    <main class="layout">
-      <aside class="panel left-panel">
-        <div class="panel-heading">КОМАНДОВАНИЕ</div>
-        <div class="commander"><div class="commander-crest">♜</div><div><b id="commanderName">Командир</b><small>Основатель государства</small></div></div>
-        <div class="subpanel">
-          <div class="section-label">СЕТЕВАЯ КОМНАТА</div>
-          <div class="room-controls"><input id="roomCode" maxlength="8" placeholder="Код комнаты"><button id="joinRoom">Войти</button></div>
-          <button class="wide-button" id="createRoom">＋ Создать комнату</button>
-          <div class="microcopy" id="roomStatus">Можно играть одному или создать комнату для друзей.</div>
-          <div class="microcopy" id="playersList"></div>
-        </div>
-
-        <div class="section-label section-spaced">СТРОИТЕЛЬСТВО</div>
-        <div class="build-list" id="buildList"></div>
-
-        <div class="section-label section-spaced">АРМИЯ И РАЗВЕДКА</div>
-        <button class="action-button" id="recruitButton"><span class="action-glyph">✥</span><span><b>Нанять пехоту</b><small>40 золота · 20 еды · нужны казармы</small></span></button>
-        <button class="action-button" id="exploreButton"><span class="action-glyph">⌖</span><span><b>Исследовать сектор</b><small>Открыть новые земли</small></span></button>
-        <div class="help-note">Приближай глобус колёсиком мыши, чтобы перейти к карте Поволжья. На карте перетаскивай мышь для обзора. Выбери здание слева и щёлкни по свободному месту.</div>
-      </aside>
-
-      <section class="world-panel">
-        <div class="world-toolbar">
-          <div><b id="viewTitle">ГЛОБУС МИРА</b><small id="viewSubtitle">Приблизься к Поволжью, чтобы начать строительство</small></div>
-          <div class="view-actions"><button id="globalView">Глобус</button><button id="cityView">Город</button></div>
-        </div>
-        <div id="worldCanvas"></div>
-        <div class="world-legend"><span><i class="legend-dot land"></i>Земля</span><span><i class="legend-dot river"></i>Волга</span><span><i class="legend-dot city"></i>Твоя территория</span></div>
-        <div class="world-hint" id="worldHint">КОЛЁСИКО — ПРИБЛИЖЕНИЕ · ПЕРЕТАСКИВАНИЕ — ОБЗОР</div>
-      </section>
-
-      <aside class="panel right-panel">
-        <div class="panel-heading">СВОДКА ГОСУДАРСТВА</div>
-        <div class="stat-grid">
-          <div><small>ТЕРРИТОРИИ</small><b id="territoryCount">1</b></div>
-          <div><small>ПОСТРОЙКИ</small><b id="buildingCount">0</b></div>
-          <div><small>ОТРЯДЫ</small><b id="troopCount">0</b></div>
-        </div>
-        <div class="population-card"><div><small>НАСЕЛЕНИЕ</small><b id="populationCount">0 / 0</b></div><div class="population-track"><i id="populationBar"></i></div><small id="freePopulation">Построй дома, чтобы появились жители</small></div>
-
-        <div class="section-label section-spaced">ВЫБРАННОЕ ЗДАНИЕ</div>
-        <div class="selection-card" id="emptySelection">Ничего не выбрано. Щёлкни по зданию в городе.</div>
-        <div class="building-manager" id="buildingManager" hidden>
-          <div class="manager-title" id="managerTitle">Здание</div>
-          <div class="manager-info" id="managerInfo"></div>
-          <label for="workerCount">Назначить работников</label>
-          <div class="worker-controls"><input type="number" id="workerCount" min="0" max="3" value="0"><button id="assignWorkers">Назначить</button></div>
-          <div class="manager-note" id="managerNote"></div>
-        </div>
-
-        <div class="section-label section-spaced">ПРОИЗВОДСТВО</div>
-        <div class="production-list" id="productionList"></div>
-        <div class="section-label section-spaced">ПОСЛЕДНИЕ СОБЫТИЯ</div>
-        <div class="event-list" id="eventList"></div>
-      </aside>
-    </main>
-    <footer><span>GAMIESTRAG · WORLD & CITY v0.3</span><span id="footerStatus">3D-движок загружается…</span></footer>
+  <div class="shade"></div>
+  <div class="snow" id="snow"></div>
+  <div class="garland" id="garland" aria-label="Новогодняя гирлянда">
+    <svg class="wire" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+      <path id="wirePath" d="M0 12 Q600 215 1110 12 Q1165 -2 1180 48 Q1190 88 1200 135"/>
+      <path id="wireHighlight" class="wire-highlight" d="M0 12 Q600 215 1110 12 Q1165 -2 1180 48 Q1190 88 1200 135"/>
+    </svg>
+    <button class="pull" id="garlandPull" aria-label="Потянуть за выключатель гирлянды" title="Выключить или включить гирлянду"></button>
   </div>
-  <script type="module" src="/src/main.js"></script>
+  <svg class="tree" viewBox="0 0 260 360" aria-hidden="true">
+    <defs>
+      <linearGradient id="fir" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#28634a"/>
+        <stop offset=".55" stop-color="#10412f"/>
+        <stop offset="1" stop-color="#06291f"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff1b7"/>
+        <stop offset="1" stop-color="#c9943f"/>
+      </linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path d="M130 14 L101 72 L117 68 L69 133 L91 128 L35 202 L82 190 L15 270 L245 270 L178 190 L225 202 L169 128 L191 133 L143 68 L159 72 Z"
+      fill="url(#fir)" stroke="#b99559" stroke-opacity=".65" stroke-width="1.5"/>
+    <path d="M130 18 L130 310" stroke="#9c7542" stroke-width="8" opacity=".8"/>
+    <path d="M130 56 C92 93 170 113 91 158 S171 204 65 250" fill="none" stroke="#e8c879" stroke-width="2.5" opacity=".9"/>
+    <path d="M130 56 C168 93 90 113 169 158 S89 204 195 250" fill="none" stroke="#f3d996" stroke-width="1.6" opacity=".65"/>
+    <g filter="url(#glow)">
+      <path d="M130 0 L138 17 L157 19 L143 32 L147 51 L130 41 L113 51 L117 32 L103 19 L122 17 Z" fill="url(#gold)"/>
+      <g fill="#e84f50" stroke="#ffdca0" stroke-width="1.2">
+        <circle cx="103" cy="106" r="8"/><circle cx="159" cy="143" r="7"/><circle cx="76" cy="193" r="8"/>
+      </g>
+      <g fill="#f3d77e" stroke="#fff0bd" stroke-width="1.2">
+        <circle cx="148" cy="89" r="6"/><circle cx="116" cy="169" r="7"/><circle cx="183" cy="218" r="8"/><circle cx="99" cy="237" r="6"/>
+      </g>
+      <g fill="#9bd3ed" stroke="#e8f7ff" stroke-width="1.2">
+        <circle cx="174" cy="184" r="6"/><circle cx="57" cy="251" r="6"/><circle cx="132" cy="220" r="7"/>
+      </g>
+    </g>
+    <path d="M112 270 H148 V345 H112 Z" fill="#68452c" stroke="#c49a5b" stroke-width="2"/>
+    <!-- Little presents tucked under the tree -->
+    <g filter="url(#glow)" stroke="#f8dfaa" stroke-width="1.5">
+      <g>
+        <rect x="12" y="299" width="70" height="43" rx="4" fill="#a8323c"/>
+        <path d="M42 299 V342 M12 315 H82" stroke="#f6d78e" stroke-width="5"/>
+        <path d="M47 299 C22 281 24 268 39 278 C47 283 47 291 47 299 C55 281 72 272 74 284 C76 294 61 298 47 299Z" fill="#eacb7c"/>
+      </g>
+      <g>
+        <rect x="166" y="290" width="78" height="52" rx="4" fill="#1e6b50"/>
+        <path d="M205 290 V342 M166 309 H244" stroke="#f3d17f" stroke-width="5"/>
+        <path d="M205 290 C180 272 184 259 198 269 C205 274 205 282 205 290 C216 270 232 267 234 280 C235 288 219 290 205 290Z" fill="#eacb7c"/>
+      </g>
+      <g>
+        <rect x="82" y="321" width="83" height="30" rx="4" fill="#315c91"/>
+        <path d="M123 321 V351 M82 333 H165" stroke="#f5d88d" stroke-width="4"/>
+      </g>
+    </g>
+    <path d="M90 345 H170" stroke="#c49a5b" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+
+  <main class="scene">
+    <section class="panel">
+      <h1 class="heading">Дата нашего знакомства</h1>
+      <div class="dots" id="dots" aria-label="Введено цифр: 0 из 4">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-digit="1">1</button><button class="key" data-digit="2">2</button><button class="key" data-digit="3">3</button>
+        <button class="key" data-digit="4">4</button><button class="key" data-digit="5">5</button><button class="key" data-digit="6">6</button>
+        <button class="key" data-digit="7">7</button><button class="key" data-digit="8">8</button><button class="key" data-digit="9">9</button>
+        <button class="key delete" id="delete" aria-label="Удалить последнюю цифру">⌫</button><button class="key" data-digit="0">0</button><button class="key confirm" id="confirm" aria-label="Подтвердить пароль">✓</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="envelope-scene" aria-hidden="true">
+        <div class="letter-paper">
+          <div class="letter-sparkle">✦ ❄ ✦</div>
+          <h2>С Новым годом!</h2>
+          <p>Пусть этот год будет наполнен счастьем, теплом и нашими счастливыми моментами ❤️</p>
+          <div class="letter-sign">С любовью ✨</div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="date">01.01.2027</div>
+      <div class="happy">Happy New Year</div>
+    </footer>
+  </main>
+
+  <script>
+    // Snow and garland are independent from Firebase and always render.
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 110; i++) {
+      const flake = document.createElement("span");
+      flake.className = "flake";
+      flake.textContent = Math.random() > .5 ? "❄" : "✦";
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.fontSize = (7 + Math.random() * 13) + "px";
+      flake.style.animationDuration = (7 + Math.random() * 14) + "s";
+      flake.style.animationDelay = (-Math.random() * 20) + "s";
+      flake.style.setProperty("--drift", (Math.random() * 160 - 80) + "px");
+      snow.appendChild(flake);
+    }
+
+    const garland = document.getElementById("garland");
+    const colors = ["#ff5555", "#ffd45c", "#65e6a1", "#77c9ff", "#e7a4ff"];
+    // A broad semicircle dips from the upper-left toward the middle;
+    // the strand then curls down from the upper-right corner.
+    const curvePoint = (t) => {
+      if (t <= 0.92) {
+        const u = t / 0.92;
+        return [2 + u * 88, 12 + 96 * 4 * u * (1-u)];
+      }
+      const u = (t - 0.92) / 0.08;
+      return [90 + 6 * u, 12 + 112 * u];
+    };
+    const lights = Array.from({ length: 22 }, (_, i) => {
+      const t = i / 21;
+      const [x, y] = curvePoint(t);
+      return [x, y + 7];
+    });
+
+    const wirePoints = Array.from({ length: 101 }, (_, i) => {
+      const [x, y] = curvePoint(i / 100);
+      return `${i === 0 ? "M" : "L"} ${(x * 12).toFixed(1)} ${y.toFixed(1)}`;
+    }).join(" ");
+    document.getElementById("wirePath").setAttribute("d", wirePoints);
+    document.getElementById("wireHighlight").setAttribute("d", wirePoints);
+
+    lights.forEach(([x,y], i) => {
+      const bulb = document.createElement("span");
+      bulb.className = "bulb";
+      bulb.style.setProperty("--x", x + "%");
+      bulb.style.setProperty("--y", y + "px");
+      bulb.style.setProperty("--c", colors[i % colors.length]);
+      bulb.style.setProperty("--speed", (0.8 + Math.random() * 1.4) + "s");
+      bulb.style.setProperty("--delay", (-Math.random() * 2) + "s");
+      bulb.setAttribute("aria-hidden", "true");
+      garland.appendChild(bulb);
+    });
+
+    // Only the hanging pull cord controls the whole garland.
+    document.getElementById("garlandPull").addEventListener("click", toggleGarland);
+    function toggleGarland() { garland.classList.toggle("off"); }
+  </script>
+  <script>
+    const correctPin = "1234";
+    let entered = "";
+    let busy = false;
+    const dots = [...document.querySelectorAll(".dot")];
+    const status = document.getElementById("status");
+
+    function renderDots() {
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("filled", i < entered.length);
+        dot.setAttribute("aria-label", i < entered.length ? "Цифра введена" : "Пустой индикатор");
+      });
+      document.getElementById("dots").setAttribute("aria-label", `Введено цифр: ${entered.length} из 4`);
+    }
+
+    async function submitCode() {
+      if (busy || entered.length !== 4) return;
+      busy = true;
+      const success = entered === correctPin;
+      if (success) {
+        status.className = "status success";
+        status.textContent = "✦ С Новым годом! Пароль верный ✦";
+        document.querySelector(".panel").classList.add("opening");
+        document.querySelector(".envelope-scene").setAttribute("aria-hidden", "false");
+      } else {
+        status.className = "status error";
+        status.textContent = "Не правильно :(";
+        entered = "";
+        renderDots();
+      }
+      busy = false;
+    }
+
+    function addDigit(digit) {
+      if (busy || entered.length >= 4 || status.classList.contains("success")) return;
+      status.textContent = "";
+      status.className = "status";
+      entered += digit;
+      renderDots();
+    }
+
+    document.getElementById("keypad").addEventListener("click", event => {
+      const key = event.target.closest("[data-digit]");
+      if (key) addDigit(key.dataset.digit);
+    });
+    document.getElementById("confirm").addEventListener("click", () => {
+      if (entered.length === 4) submitCode();
+      else {
+        status.className = "status error";
+        status.textContent = "Тут пусто";
+      }
+    });
+    document.getElementById("delete").addEventListener("click", () => {
+      if (busy || status.classList.contains("success")) return;
+      entered = entered.slice(0, -1);
+      status.textContent = "";
+      status.className = "status";
+      renderDots();
+    });
+    document.addEventListener("keydown", event => {
+      if (/^[0-9]$/.test(event.key)) addDigit(event.key);
+      if (event.key === "Backspace") document.getElementById("delete").click();
+    });
+  </script>
 </body>
 </html>
