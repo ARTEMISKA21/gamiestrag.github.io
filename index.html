@@ -21,8 +21,8 @@
     .snow { position:fixed; inset:-10vh 0 0; pointer-events:none; z-index:2; overflow:hidden }
     .flake { position:absolute; top:-12px; color:#fff; opacity:.85; text-shadow:0 0 8px white; animation:fall linear infinite }
     @keyframes fall { to { transform:translate3d(var(--drift),110vh,0) rotate(360deg) } }
-    .scene { position:relative; z-index:3; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:145px 18px 34px }
-    .garland { position:fixed; z-index:8; top:0; left:0; width:100%; height:120px; pointer-events:none }
+    .scene { position:relative; z-index:auto; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:145px 18px 34px }
+    .garland { position:fixed; z-index:8; top:22px; left:0; width:100%; height:120px; pointer-events:none }
     .wire { position:absolute; inset:0; width:100%; height:120px; overflow:visible; filter:drop-shadow(0 2px 2px #0008) }
     .wire path { fill:none; stroke:#30251d; stroke-width:3.2; stroke-linecap:round }
     .wire .wire-highlight { stroke:#9b8060; stroke-width:1; opacity:.65; transform:translateY(-1px) }
@@ -39,7 +39,7 @@
     @keyframes cordSway { 0% { transform:rotate(0deg) } 28% { transform:rotate(7deg) } 62% { transform:rotate(-2deg) } 100% { transform:rotate(0deg) } }
     .garland.off .bulb { animation:none; opacity:.15; box-shadow:none; filter:grayscale(.8) }
     .garland.off .pull:after { filter:grayscale(.45); opacity:.72 }
-    .panel { width:min(390px,94vw); text-align:center; padding:27px 25px 24px; border:1px solid rgba(255,240,201,.34); border-radius:26px; background:rgba(4,28,24,.56); backdrop-filter:blur(9px); box-shadow:0 18px 60px #0008 }
+    .panel { position:relative; z-index:3; width:min(390px,94vw); text-align:center; padding:27px 25px 24px; border:1px solid rgba(255,240,201,.34); border-radius:26px; background:rgba(4,28,24,.56); backdrop-filter:blur(9px); box-shadow:0 18px 60px #0008 }
     h1.heading { margin:3px 0 25px; font-size:clamp(22px,5.6vw,30px); line-height:1.2; font-weight:normal; color:#fff5d8; text-shadow:0 2px 15px #000 }
     .dots { display:flex; justify-content:center; gap:13px; margin:0 0 22px }
     .dot {
@@ -65,28 +65,28 @@
     .status.success { color:#c6f2c9 }
     .panel { position:relative; perspective:1000px; transition:width .65s ease,height .65s ease,padding .65s ease,border-radius .65s ease,background .65s ease }
     .envelope-scene { display:none; position:absolute; z-index:6; inset:0; overflow:visible; border-radius:12px; pointer-events:none; }
-    .panel.opening {
+    .panel.envelope-ready {
       width:min(430px,94vw); height:280px; padding:0;
       border:1px solid rgba(255,224,184,.8); border-radius:13px;
-      background:linear-gradient(145deg,#d65a58 0%,#b83b49 52%,#862638 100%);
+      background:linear-gradient(145deg,#d96560 0%,#bd414b 55%,#8f293b 100%);
       box-shadow:0 20px 55px #0009, inset 0 1px 0 #ffffff55;
       backdrop-filter:none; overflow:visible;
       transform:translateY(0);
     }
     /* The original PIN panel itself becomes the envelope body. */
-    .panel.opening::before {
+    .panel.envelope-ready::before {
       content:""; position:absolute; z-index:2; inset:0; border-radius:12px;
-      background:linear-gradient(145deg,#cf5153,#982b3d);
+      background:linear-gradient(145deg,#d96560 0%,#b83b49 58%,#922b3d 100%);
       clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%);
       box-shadow:inset 0 0 22px #57152255;
       pointer-events:none;
     }
-    .panel.opening > h1, .panel.opening > .dots, .panel.opening > .keypad, .panel.opening > .status { opacity:0; transform:scale(.88) translateY(-8px); pointer-events:none; transition:opacity .28s ease,transform .38s ease; }
-    .panel.opening .envelope-scene { display:block; animation:envelopeAppear .65s ease both; }
-    .panel.opening::after { content:""; position:absolute; z-index:5; left:50%; top:58%; width:34px; height:34px; transform:translate(-50%,-50%) rotate(45deg); border:2px solid #f5d58e; border-radius:50% 50% 4px 50%; opacity:1; pointer-events:none; animation:sealFade .35s .55s forwards; }
+    .panel.envelope-ready > h1, .panel.envelope-ready > .dots, .panel.envelope-ready > .keypad, .panel.envelope-ready > .status { opacity:0; transform:scale(.88) translateY(-8px); pointer-events:none; transition:opacity .28s ease,transform .38s ease; }
+    .panel.envelope-ready .envelope-scene { display:block; pointer-events:auto; cursor:pointer; animation:envelopeAppear .65s ease both; }
+    .panel.envelope-ready.envelope-open::after { content:""; position:absolute; z-index:5; left:50%; top:58%; width:34px; height:34px; transform:translate(-50%,-50%) rotate(45deg); border:2px solid #f5d58e; border-radius:50% 50% 4px 50%; opacity:1; pointer-events:none; animation:sealFade .35s .55s forwards; }
     @keyframes sealFade { to { opacity:0; transform:translate(-50%,-50%) rotate(45deg) scale(.5); } }
-    .letter-paper { position:absolute; z-index:10; left:8%; right:8%; bottom:22px; height:218px; padding:0; color:#59432e; text-align:center; border-radius:7px; background:transparent; box-shadow:0 5px 22px #0005; opacity:1; transform:translateY(0); perspective:1000px; pointer-events:none; cursor:pointer; }
-    .panel.opening .letter-paper { animation:letterRise 1.45s 1.12s cubic-bezier(.2,.8,.2,1) forwards; pointer-events:auto; }
+    .letter-paper { position:absolute; z-index:7; left:8%; right:8%; bottom:22px; height:218px; padding:0; color:#59432e; text-align:center; border-radius:7px; background:transparent; box-shadow:0 5px 22px #0005; opacity:1; transform:translateY(0); perspective:1000px; pointer-events:none; cursor:pointer; }
+    .panel.envelope-ready.envelope-open .letter-paper { z-index:7; animation:letterRise 1.05s .72s cubic-bezier(.2,.8,.2,1) forwards; pointer-events:auto; }
     .letter-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 1s cubic-bezier(.2,.75,.2,1); }
     .letter-face { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:22px 24px; border-radius:7px; background:linear-gradient(145deg,#fffdf4,#f4e6c8); box-shadow:0 5px 22px #0005; backface-visibility:hidden; }
     .letter-back { transform:rotateY(180deg); background:linear-gradient(145deg,#fff8e9,#ead6b4); color:#8d3438; font:italic 42px Georgia,serif; letter-spacing:.04em; }
@@ -96,46 +96,71 @@
     .letter-sign { margin-top:14px; color:#9a633d; font-style:italic; }
     .letter-paper.letter-detached { position:fixed; z-index:10000; margin:0; bottom:auto; left:var(--letter-left); top:var(--letter-top); width:var(--letter-width); right:auto; height:var(--letter-height); animation:letterLiftAway 1.85s cubic-bezier(.2,.7,.25,1) forwards; pointer-events:auto; }
     .letter-paper.letter-detached .letter-inner { transform:rotateY(180deg); transition-delay:.32s; }
-    .panel.opening.letter-picked { z-index:0; animation:envelopeBaseDrop 1.55s .08s cubic-bezier(.55,.02,.85,.35) forwards; }
-    .panel.opening.letter-picked::before { animation:none; }
+    .panel.envelope-ready.letter-picked { z-index:0 !important; animation:envelopeBaseDrop 1.55s .08s cubic-bezier(.55,.02,.85,.35) forwards; }
+    .panel.envelope-ready.letter-picked::before { animation:none; }
     .envelope-shell { position:absolute; inset:0; z-index:8; pointer-events:none; }
-    .envelope-front { position:absolute; z-index:7; left:0; right:0; bottom:0; height:72%; border-radius:8px 8px 13px 13px; background:linear-gradient(145deg,#c94e4e,#8e2938); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%); box-shadow:0 14px 35px #0007; }
-    .envelope-outline { position:absolute; z-index:9; inset:0; width:100%; height:72%; overflow:visible; pointer-events:none; }
+    .envelope-front { position:absolute; z-index:9; left:0; right:0; bottom:0; height:72%; border-radius:8px 8px 13px 13px; background:linear-gradient(145deg,#c94e4e 0%,#b43a48 56%,#8e2938 100%); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%); box-shadow:0 14px 35px #0007; }
+    .envelope-outline { position:absolute; z-index:11; left:0; right:0; top:28%; width:100%; height:72%; overflow:visible; pointer-events:none; }
     .envelope-outline path { fill:none; stroke:#f5d58e; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px #f5d58e66); }
-    .envelope-flap { position:absolute; z-index:8; left:0; right:0; top:0; height:62%; transform-origin:top center; background:linear-gradient(160deg,#e16b63,#a52e3e); clip-path:polygon(0 0,100% 0,50% 100%); filter:drop-shadow(0 3px 4px #0005); backface-visibility:visible; }
-    .panel.opening .envelope-flap { animation:flapOpen .9s 0.72s ease-in-out forwards; transform-style:preserve-3d; }
+    .envelope-flap { position:absolute; z-index:12; left:0; right:0; top:0; height:100%; transform-origin:top center; background:transparent; clip-path:none; filter:drop-shadow(0 3px 4px #0005); backface-visibility:visible; }
+    /* Closed flap: a rounded rectangular top plus a shorter, slightly inset triangle ending exactly at the envelope V. */
+    .envelope-flap::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:31%; border-radius:13px 13px 0 0; background:linear-gradient(145deg,#df7169 0%,#c94e52 58%,#a93645 100%); }
+    .envelope-flap::after { content:""; position:absolute; z-index:2; left:-1%; width:102%; top:30%; height:40%; background:linear-gradient(155deg,#d96760 0%,#c14a50 52%,#a63243 100%); clip-path:polygon(0 0,100% 0,50% 100%); }
+    .panel.envelope-ready.envelope-open .envelope-flap { animation:flapOpen .9s .08s ease-in-out forwards; transform-style:preserve-3d; }
     @keyframes envelopeAppear { from { opacity:0; transform:translateY(18px) scale(.8) } to { opacity:1; transform:translateY(0) scale(1) } }
-    @keyframes letterRise { 0% { opacity:1; transform:translateY(0) } 100% { opacity:1; transform:translateY(-38px) } }
+    @keyframes letterRise { 0% { opacity:1; transform:translateY(0) } 100% { opacity:1; transform:translateY(-30px) } }
     @keyframes letterLiftAway { 0% { transform:translateY(0) } 48% { transform:translateY(-92px) } 72% { transform:translateY(-92px) } 100% { transform:translateY(-28px) } }
     @keyframes envelopeBaseDrop { 0% { opacity:1; transform:translateY(0) rotate(0) } 45% { opacity:.72; transform:translateY(150px) rotate(3deg) } 100% { opacity:.38; transform:translateY(430px) rotate(-8deg) } }
     @keyframes flapOpen { from { transform:rotateX(0deg) } to { transform:rotateX(-155deg) } }
     .notice { margin:13px 0 0; font:10px/1.45 Arial,sans-serif; color:#c6c0ad }
-    .footer { position:relative; z-index:3; margin-top:28px; text-align:center; text-shadow:0 2px 12px #000 }
-    .date { font:12px Arial,sans-serif; letter-spacing:.3em; color:#f3dfb2 }
-    .happy { margin-top:7px; font-size:clamp(28px,6vw,40px); color:#fff3d4; font-style:italic }
-    .tree { position:fixed; bottom:-28px; right:2vw; width:min(29vw,250px); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a88) drop-shadow(0 0 38px #f8d98b44); pointer-events:auto; z-index:1; animation:treeAura 3s ease-in-out infinite alternate; }
+    .tree { z-index:4; }
+    .footer { position:fixed; z-index:9; top:5px; left:0; right:0; margin:0; text-align:center; text-shadow:0 2px 12px #000; pointer-events:none }
+    .date { margin-top:2px; font:12px Arial,sans-serif; letter-spacing:.3em; color:#f3dfb2 }
+    .happy { margin-top:0; font-size:clamp(28px,6vw,40px); color:var(--gold); font-style:italic }
+    .tree { position:fixed; bottom:-28px; left:50%; right:auto; width:min(29vw,250px); transform:translateX(-50%); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a88) drop-shadow(0 0 38px #f8d98b44); pointer-events:auto; z-index:1; animation:treeAura 3s ease-in-out infinite alternate; }
     .tree circle { animation:ornamentGlow 2.4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
-    .tree.tree-off { opacity:.16 !important; filter:none !important; animation:none !important; }
-    .tree.tree-off circle { animation:none !important; filter:brightness(.28); }
+    .tree.tree-off { opacity:.82 !important; filter:brightness(.30) saturate(.12) drop-shadow(0 0 2px #ffffff18) !important; animation:none !important; outline:0 !important; }
+    .tree.tree-off * { animation:none !important; filter:none !important; }
+    .tree:focus, .tree:focus-visible { outline:none !important; box-shadow:none !important; }
+    .tree { -webkit-tap-highlight-color:transparent; }
+    .tree.tree-off circle, .tree.tree-off ellipse { opacity:.28 !important; fill:#454545 !important; stroke:#666 !important; }
+    .tree.tree-off path { transition:fill .25s ease,stroke .25s ease,opacity .25s ease; }
+    .tree.tree-off > path:first-of-type { fill:#18251f !important; stroke:#333 !important; }
+    .tree.tree-off [fill*="#"], .tree.tree-off [stroke*="#"] { transition:opacity .25s ease,fill .25s ease,stroke .25s ease; }
+    .tree { transition:opacity .3s ease,filter .3s ease; }
+    .garland.garland-off .bulb { animation:none !important; opacity:.06 !important; box-shadow:none !important; filter:grayscale(1) brightness(.25) !important; }
+    .garland.garland-off .wire { opacity:.28; filter:none; }
+    .garland.garland-off .pull:after { opacity:.3; filter:grayscale(1); }
+    /* Minimal custom white ring cursor on pointer devices. */
+    html.has-custom-cursor, html.has-custom-cursor body, html.has-custom-cursor body * { cursor:none !important; }
+    #customCursor { display:none; position:fixed; z-index:2147483647; left:0; top:0; width:19px; height:19px; border:2px solid #fff; border-radius:50%; background:rgba(255,255,255,.10); box-shadow:0 0 8px #fff9,0 0 18px #fff5; pointer-events:none; transform:translate(-50%,-50%); opacity:0; transition:width .12s ease,height .12s ease,background .12s ease,opacity .12s ease; }
+    html.has-custom-cursor #customCursor { display:block; }
+    #customCursor.cursor-down { width:13px; height:13px; background:rgba(255,255,255,.28); }
     @keyframes treeAura { from { filter:drop-shadow(0 0 12px #f4d18a66) drop-shadow(0 0 22px #f8d98b22) } to { filter:drop-shadow(0 0 27px #f4d18acc) drop-shadow(0 0 48px #f8d98b66) } }
     @keyframes ornamentGlow { from { filter:brightness(.85) } to { filter:brightness(1.35) } }
 
     /* Large lower-left party popper + full-screen celebration blast. */
     .party-popper { position:fixed; z-index:12; left:14px; bottom:14px; width:190px; height:220px; opacity:0; pointer-events:none; transform-origin:20% 90%; }
-    .party-popper .cone { position:absolute; left:8px; bottom:0; width:82px; height:158px; border:3px solid #f8d98b; border-radius:14px 14px 24px 24px; background:repeating-linear-gradient(135deg,#a52e3e 0 15px,#f6d58e 15px 27px); clip-path:polygon(0 0,100% 0,50% 100%); transform:rotate(42deg); }
+    .party-popper-right { left:auto; right:14px; transform-origin:80% 90%; }
+    .party-popper-right .cone { left:auto; right:8px; transform:rotate(-42deg) !important; }
+    .party-popper .cone { position:absolute; left:8px; bottom:0; width:82px; height:158px; border:3px solid #f8d98b; border-radius:14px 14px 24px 24px; background:repeating-linear-gradient(135deg,#a52e3e 0 15px,#f6d58e 15px 27px); clip-path:polygon(0 0,100% 0,50% 78%); transform:rotate(42deg); }
     .celebration-blast { position:fixed; z-index:11; inset:0; overflow:hidden; pointer-events:none; opacity:0; }
     .celebration-blast .flash { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at 9% 88%,#fff7c899 0%,#ffc65b44 18%,transparent 55%); }
     .celebration-blast .wave { position:absolute; left:7%; bottom:7%; width:12vmin; height:12vmin; border:2px solid #ffe6a2; border-radius:50%; opacity:0; }
     .blast-piece { position:absolute; left:7%; bottom:7%; width:var(--w); height:var(--h); border-radius:2px; background:var(--c); opacity:0; }
     .blast-piece.star { width:auto; height:auto; background:none; color:var(--c); font-size:var(--w); }
+    .blast-piece.from-right { left:auto; right:7%; }
     body.party-time .celebration-blast { opacity:1; }
     body.party-time .celebration-blast .flash { animation:fullFlash 1.15s .72s ease-out both; }
     body.party-time .celebration-blast .wave { animation:shockwave 1.5s .72s ease-out both; }
     body.party-time .blast-piece { animation:blastAcross 4.7s .78s linear both; }
-    body.party-time .party-popper { animation:popperShow .35s .35s ease-out forwards, popperKick .5s .55s ease-in-out both, popperFall 1.05s 5.65s cubic-bezier(.45,.02,.8,.55) forwards; }
+    body.party-time .party-popper:not(.party-popper-right) { animation:popperShow .35s .35s ease-out forwards, popperKick .5s .55s ease-in-out both, popperFall 1.05s 5.65s cubic-bezier(.45,.02,.8,.55) forwards; }
+    body.party-time .party-popper-right { animation:popperShow .35s .35s ease-out forwards, popperKickRight .5s .55s ease-in-out both, popperFallRight 1.05s 5.65s cubic-bezier(.45,.02,.8,.55) forwards; }
     @keyframes popperShow { to { opacity:1 } }
     @keyframes popperKick { 0% { transform:rotate(0) scale(.55) translateY(20px) } 42% { transform:rotate(-22deg) scale(1.12) translateY(-12px) } 100% { transform:rotate(9deg) scale(1) } }
     @keyframes popperFall { 0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(1) } 100% { opacity:0; transform:translate(75px,330px) rotate(180deg) scale(.38) } }
+    @keyframes popperKickRight { 0% { transform:rotate(0) scale(.55) translateY(20px) } 42% { transform:rotate(22deg) scale(1.12) translateY(-12px) } 100% { transform:rotate(-9deg) scale(1) } }
+    @keyframes popperFallRight { 0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(1) } 100% { opacity:0; transform:translate(-75px,330px) rotate(-180deg) scale(.38) } }
     @keyframes burstFlash { 0% { opacity:0; transform:scale(.2) } 22% { opacity:1; transform:scale(3.5) } 100% { opacity:0; transform:scale(5.5) } }
     @keyframes fullFlash { 0% { opacity:0 } 12% { opacity:1 } 100% { opacity:0 } }
     @keyframes shockwave { 0% { opacity:.85; transform:scale(.2) } 100% { opacity:0; transform:scale(13) } }
@@ -147,8 +172,9 @@
     }
     @media(max-width:520px) {
       .scene{padding-top:120px}
-      .tree{width:34vw;right:-5vw;opacity:.68;filter:drop-shadow(0 0 16px #f4d18a99) drop-shadow(0 0 28px #f8d98b55)}
+      .tree{width:34vw;left:50%;right:auto;opacity:.68;filter:drop-shadow(0 0 16px #f4d18a99) drop-shadow(0 0 28px #f8d98b55)}
       .party-popper{left:4px;bottom:5px;transform:scale(.72);transform-origin:bottom left}
+      .party-popper-right{left:auto;right:4px;bottom:5px;transform:scale(.72);transform-origin:bottom right}
       .pull{top:46px}
       .panel{padding:22px 18px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(4,28,24,.82);box-shadow:0 10px 28px #0007}
       .key{width:57px;height:57px}
@@ -177,16 +203,16 @@
     body:not(.site-ready) .scene { visibility:hidden; }
     /* Keep envelope motion on compositor-friendly transform/opacity layers. */
     .panel { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
-    .panel.opening { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
-    .panel.opening { will-change:background; }
-    .panel.opening .envelope-scene { will-change:transform,opacity; transform:translateZ(0); }
-    .panel.opening .letter-paper { will-change:transform,opacity; backface-visibility:hidden; }
-    .panel.opening .envelope-flap { will-change:transform; backface-visibility:visible; transform-style:preserve-3d; }
+    .panel.envelope-ready { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
+    .panel.envelope-ready { will-change:background; }
+    .panel.envelope-ready .envelope-scene { will-change:transform,opacity; transform:translateZ(0); }
+    .panel.envelope-ready .letter-paper { will-change:transform,opacity; backface-visibility:hidden; }
+    .panel.envelope-ready .envelope-flap { will-change:transform; backface-visibility:visible; transform-style:preserve-3d; }
     .envelope-flap { filter:none; }
     .envelope-outline path { filter:none; }
     @media(max-width:520px) {
-      .panel.opening { width:min(430px,94vw); height:280px; }
-      .panel.opening .letter-paper { box-shadow:0 3px 12px #0004; }
+      .panel.envelope-ready { width:min(430px,94vw); height:280px; }
+      .panel.envelope-ready .letter-paper { box-shadow:0 3px 12px #0004; }
     }
   </style>
 </head>
@@ -255,6 +281,9 @@
   <div class="party-popper" id="partyPopper" aria-hidden="true">
     <span class="cone"></span>
   </div>
+  <div class="party-popper party-popper-right" aria-hidden="true">
+    <span class="cone"></span>
+  </div>
 
   <main class="scene">
     <section class="panel">
@@ -284,13 +313,13 @@
         <div class="envelope-shell">
           <div class="envelope-flap"></div>
           <div class="envelope-front"></div>
-          <svg class="envelope-outline" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 58 L100 0"/></svg>
+          <svg class="envelope-outline" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 42 L100 0"/></svg>
         </div>
       </div>
     </section>
     <footer class="footer">
-      <div class="date">01.01.2027</div>
       <div class="happy">Happy New Year</div>
+      <div class="date">01.01.2027</div>
     </footer>
   </main>
 
@@ -331,6 +360,11 @@
       if (i % 9 === 0) piece.textContent = "✦";
       piece.style.animationDelay = (0.78 + (i % 12) * 0.018) + "s";
       blast.appendChild(piece);
+      // Mirrored burst for the right-hand popper: particles launch inward to the left.
+      const rightPiece = piece.cloneNode(true);
+      rightPiece.classList.add("from-right");
+      rightPiece.style.setProperty("--tx", (-tx) + "vw");
+      blast.appendChild(rightPiece);
     }
 
     const garland = document.getElementById("garland");
@@ -363,9 +397,42 @@
     });
 
 
-    // The tree is an independent light switch; it never toggles the garland.
+    // One reliable switch controls the whole tree artwork and the separate top garland.
     const tree = document.querySelector(".tree");
-    tree.addEventListener("click", () => tree.classList.toggle("tree-off"));
+    tree.setAttribute("role", "button");
+    tree.setAttribute("tabindex", "0");
+    tree.setAttribute("aria-label", "Включить или выключить свечение ёлки");
+    tree.setAttribute("aria-pressed", "true");
+    const toggleTreeLights = (event) => {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const isOff = tree.classList.toggle("tree-off");
+      tree.setAttribute("aria-pressed", String(!isOff));
+    };
+    tree.addEventListener("click", toggleTreeLights);
+    tree.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") toggleTreeLights(event);
+    });
+
+    // Custom white circular cursor: enabled for mouse/trackpad, never for touch.
+    const customCursor = document.createElement("div");
+    customCursor.id = "customCursor";
+    customCursor.setAttribute("aria-hidden", "true");
+    document.body.appendChild(customCursor);
+    const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)");
+    if (finePointer.matches) {
+      document.documentElement.classList.add("has-custom-cursor");
+      const moveCursor = event => {
+        customCursor.style.left = event.clientX + "px";
+        customCursor.style.top = event.clientY + "px";
+        customCursor.style.opacity = "1";
+      };
+      document.addEventListener("mousemove", moveCursor, { passive:true });
+      document.addEventListener("pointermove", moveCursor, { passive:true });
+      document.addEventListener("mousedown", () => customCursor.classList.add("cursor-down"));
+      document.addEventListener("mouseup", () => customCursor.classList.remove("cursor-down"));
+      document.addEventListener("mouseleave", () => { customCursor.style.opacity = "0"; });
+      document.addEventListener("mouseenter", () => { customCursor.style.opacity = "1"; });
+    }
     // Disable copying page text and the browser text-selection menu.
     ["copy", "cut", "contextmenu", "selectstart"].forEach(type => {
       document.addEventListener(type, event => event.preventDefault());
@@ -406,9 +473,8 @@
       if (success) {
         status.className = "status success";
         status.textContent = "✦ С Новым годом! Пароль верный ✦";
-        document.querySelector(".panel").classList.add("opening");
+        document.querySelector(".panel").classList.add("envelope-ready");
         document.querySelector(".envelope-scene").setAttribute("aria-hidden", "false");
-        document.body.classList.add("party-time");
       } else {
         status.className = "status error";
         status.textContent = "Не правильно :(";
@@ -417,6 +483,15 @@
       }
       busy = false;
     }
+
+    const envelopeScene = document.querySelector(".envelope-scene");
+    envelopeScene.addEventListener("click", event => {
+      if (event.target.closest(".letter-paper")) return;
+      const panel = document.querySelector(".panel");
+      if (!panel.classList.contains("envelope-ready") || panel.classList.contains("envelope-open")) return;
+      panel.classList.add("envelope-open");
+      document.body.classList.add("party-time");
+    });
 
     const loveLetter = document.getElementById("loveLetter");
     function revealLove() {
