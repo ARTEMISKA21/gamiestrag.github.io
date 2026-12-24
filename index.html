@@ -214,6 +214,39 @@
       .panel.envelope-ready { width:min(430px,94vw); height:280px; }
       .panel.envelope-ready .letter-paper { box-shadow:0 3px 12px #0004; }
     }
+
+    /* User refinements: raise the garland slightly. */
+    .garland { top:8px; }
+
+    /* Anchor the right popper to the viewport's bottom-right corner. */
+    .party-popper-right { left:auto; right:0; bottom:0; }
+    @media(max-width:520px) {
+      .party-popper-right { left:auto; right:0; bottom:0; transform-origin:bottom right; }
+    }
+
+    /* Extend the envelope flap just beyond the gold V so it is fully covered.
+       The tiny flattened tip gives the triangle a subtly softened base. */
+    .envelope-flap::after {
+      top:30%;
+      height:42%;
+      left:-1%;
+      width:102%;
+      border-radius:0 0 5px 5px;
+      clip-path:polygon(0 0,100% 0,51% 99%,49% 99%);
+      z-index:3;
+    }
+
+    /* Red selection feedback when the letter is tapped/clicked. */
+    .letter-paper.letter-selected .letter-face {
+      outline:3px solid #ff3b45;
+      outline-offset:-3px;
+      box-shadow:0 0 0 4px #ff3b4566, 0 0 24px 8px #ff3b4588, 0 5px 22px #0005;
+    }
+    .letter-paper.letter-selected .letter-back {
+      outline:3px solid #ff3b45;
+      outline-offset:-3px;
+    }
+
   </style>
 </head>
 <body>
@@ -497,6 +530,7 @@
     function revealLove() {
       const scene = document.querySelector(".envelope-scene");
       if (!scene || scene.classList.contains("letter-picked")) return;
+      loveLetter.classList.add("letter-selected");
       const rect = loveLetter.getBoundingClientRect();
       loveLetter.style.setProperty("--letter-left", rect.left + "px");
       loveLetter.style.setProperty("--letter-top", rect.top + "px");
