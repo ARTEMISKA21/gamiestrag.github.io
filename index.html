@@ -72,16 +72,19 @@
     .delivery-scene { display:none; position:fixed; z-index:20000; inset:0; overflow:hidden; pointer-events:none;
       background:transparent; }
     .delivery-scene.active { display:block; }
-    .winter-house { position:absolute; right:8%; bottom:38px; width:clamp(145px,22vw,245px); height:clamp(112px,18vw,190px);
+    .winter-house { position:absolute; pointer-events:auto; right:8%; bottom:38px; width:clamp(145px,22vw,245px); height:clamp(112px,18vw,190px);
       background:linear-gradient(90deg,#71333a 0%,#a94e4d 48%,#77343c 100%); border:4px solid #e8c99a; border-radius:3px 3px 0 0; box-shadow:0 14px 34px #0008; }
     .winter-house::before { content:""; position:absolute; z-index:2; left:-13%; top:-43%; width:126%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:7px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
     .winter-house::after { content:""; position:absolute; right:12%; top:-24%; width:13%; height:32%; background:#57333a; border:3px solid #e6c99c; box-shadow:inset 0 0 0 3px #8b5550; }
     .house-roof { display:none; }
-    .house-window { position:absolute; z-index:3; right:13%; top:22%; width:27%; height:29%; background:linear-gradient(135deg,#fff1b7,#e9a94f); border:5px solid #e9c995; box-shadow:0 0 24px 5px #ffd36b99,inset 0 0 0 3px #8d5544; }
+    .house-window { position:absolute; z-index:3; cursor:pointer; transition:filter .25s ease,background .25s ease,box-shadow .25s ease; right:13%; top:22%; width:27%; height:29%; background:linear-gradient(135deg,#fff1b7,#e9a94f); border:5px solid #e9c995; box-shadow:0 0 24px 5px #ffd36b99,inset 0 0 0 3px #8d5544; }
+    .house-window.lights-off { background:linear-gradient(135deg,#594b45,#302a2b); box-shadow:inset 0 0 0 3px #8d5544; filter:brightness(.48); }
     .house-window::before,.house-window::after { content:""; position:absolute; background:#9a654d; }
     .house-window::before { left:46%; top:0; width:5px; height:100%; }
     .house-window::after { top:46%; left:0; height:5px; width:100%; }
-    .house-door { position:absolute; z-index:3; left:13%; bottom:0; width:25%; height:49%; background:linear-gradient(90deg,#452b31,#754047); border:4px solid #d7b783; border-bottom:0; border-radius:4px 4px 0 0; box-shadow:inset 0 0 0 3px #39252a; }
+    .house-door { position:absolute; z-index:3; cursor:pointer; left:13%; bottom:0; width:25%; height:49%; background:linear-gradient(90deg,#452b31,#754047); border:4px solid #d7b783; border-bottom:0; border-radius:4px 4px 0 0; box-shadow:inset 0 0 0 3px #39252a; }
+    .house-door-message { position:absolute; z-index:8; left:3%; bottom:54%; padding:6px 10px; border:1px solid #e8c99a; border-radius:14px; background:#fff8e9; color:#813b3b; font:italic 15px Georgia,serif; white-space:nowrap; opacity:0; transform:translateY(5px) scale(.9); transition:opacity .2s ease,transform .2s ease; pointer-events:none; box-shadow:0 4px 12px #0005; }
+    .house-door-message.visible { opacity:1; transform:translateY(0) scale(1); }
     .house-door::after { content:""; position:absolute; right:12%; top:53%; width:6px; height:6px; border-radius:50%; background:#eacb87; }
     .mailbox-post { position:absolute; z-index:1; right:36%; bottom:0; height:96px; width:9px; background:linear-gradient(90deg,#704b39,#c69b66); }
     .mailbox { position:absolute; z-index:3; right:calc(36% - 35px); bottom:86px; width:84px; height:62px; border:3px solid #f4d5a5;
@@ -179,15 +182,39 @@
     .happy { margin-top:0; font-size:clamp(28px,6vw,40px); color:var(--gold); font-style:italic }
     .tree { position:fixed; bottom:-28px; left:50%; right:auto; width:min(29vw,250px); transform:translateX(-50%); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a88) drop-shadow(0 0 38px #f8d98b44); pointer-events:auto; z-index:1; animation:treeAura 3s ease-in-out infinite alternate; }
     .tree circle { animation:ornamentGlow 2.4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
-    .tree.tree-off { opacity:.82 !important; filter:brightness(.30) saturate(.12) drop-shadow(0 0 2px #ffffff18) !important; animation:none !important; outline:0 !important; }
-    .tree.tree-off * { animation:none !important; filter:none !important; }
-    .tree:focus, .tree:focus-visible { outline:none !important; box-shadow:none !important; }
-    .tree { -webkit-tap-highlight-color:transparent; }
-    .tree.tree-off circle, .tree.tree-off ellipse { opacity:.28 !important; fill:#454545 !important; stroke:#666 !important; }
-    .tree.tree-off path { transition:fill .25s ease,stroke .25s ease,opacity .25s ease; }
-    .tree.tree-off > path:first-of-type { fill:#18251f !important; stroke:#333 !important; }
-    .tree.tree-off [fill*="#"], .tree.tree-off [stroke*="#"] { transition:opacity .25s ease,fill .25s ease,stroke .25s ease; }
-    .tree { transition:opacity .3s ease,filter .3s ease; }
+    /* Выключенная ёлка остаётся цветной и целой: гаснут только гирлянда, лампочки и звезда. */
+    .tree.tree-off {
+      opacity:.94 !important;
+      filter:none !important;
+      animation:none !important;
+      outline:0 !important;
+    }
+    .tree.tree-off > path:first-of-type { fill:url(#fir) !important; stroke:#b99559 !important; }
+    .tree.tree-off > path:nth-of-type(2) { opacity:.8 !important; }
+    .tree.tree-off > path:nth-of-type(3),
+    .tree.tree-off > path:nth-of-type(4) {
+      stroke:#777 !important;
+      opacity:.38 !important;
+      filter:grayscale(1) !important;
+    }
+    .tree.tree-off > g:first-of-type { filter:none !important; }
+    .tree.tree-off > g:first-of-type path,
+    .tree.tree-off > g:first-of-type circle {
+      fill:#777 !important;
+      stroke:#999 !important;
+      opacity:.78 !important;
+      filter:grayscale(1) !important;
+    }
+    .tree.tree-off > g:last-of-type { filter:none !important; opacity:1 !important; }
+    .tree.tree-off > g:last-of-type * { opacity:1 !important; }
+    .tree.tree-off > path:last-of-type { opacity:1 !important; }
+    .tree.tree-off circle { animation:none !important; }
+    .tree { transition:filter .3s ease; }
+    /* SVG receives a browser focus ring after clicking; remove the rectangular ring. */
+    .tree:focus, .tree:focus-visible, .tree:active {
+      outline:none !important;
+      -webkit-tap-highlight-color:transparent;
+    }
     .garland.garland-off .bulb { animation:none !important; opacity:.06 !important; box-shadow:none !important; filter:grayscale(1) brightness(.25) !important; }
     .garland.garland-off .wire { opacity:.28; filter:none; }
     .garland.garland-off .pull:after { opacity:.3; filter:grayscale(1); }
@@ -303,17 +330,20 @@
     /* Final winter-scene alignment and cross-device animation fixes. */
     .snow { z-index:2; display:block; visibility:visible; }
     .flake { display:block; animation-name:fall !important; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform; }
-    .snowdrifts { position:fixed; z-index:1; left:0; right:0; bottom:0; height:clamp(72px,13vh,138px); pointer-events:none; overflow:hidden; background:linear-gradient(to top, #f8fbff 0 17%, transparent 18%); }
+    .snowdrifts { position:fixed; z-index:1; left:0; right:0; bottom:0; height:clamp(72px,13vh,138px); pointer-events:auto; cursor:pointer; overflow:hidden; background:linear-gradient(to top, #f8fbff 0 17%, transparent 18%); }
     .snowdrifts::before, .snowdrifts::after, .snowdrifts span, .snowdrifts i { content:""; position:absolute; display:block; bottom:-42px; border-radius:50% 50% 0 0; background:linear-gradient(180deg,#fff 0%,#e8f2f7 100%); box-shadow:inset 0 8px 18px #d8e7ef88; }
     .snowdrifts::before { left:-8%; width:58%; height:112px; }
     .snowdrifts::after { right:-9%; width:66%; height:126px; }
     .snowdrifts span { left:31%; width:46%; height:78px; bottom:-48px; }
     .snowdrifts i { left:55%; width:30%; height:94px; bottom:-58px; }
+    .snowdrifts .footprint { position:absolute; z-index:5; width:24px; height:42px; border-radius:55% 48% 42% 48%; background:radial-gradient(ellipse at 50% 25%,#8d969b 0 20%,#aeb7bc 45%,#d1d9dd 78%); opacity:.72; transform:rotate(var(--turn)); filter:blur(.35px); box-shadow:inset 0 2px 5px #59656b55,0 1px 3px #fff9; pointer-events:none; animation:footprintPress .2s ease-out both; }
+    .snowdrifts .footprint::before { content:""; position:absolute; width:9px; height:10px; border-radius:50%; right:-4px; top:-2px; background:#aeb7bc; box-shadow:-8px -3px 0 -1px #aeb7bc,-15px 0 0 -2px #aeb7bc; }
+    @keyframes footprintPress { from { opacity:0; transform:translateY(-5px) rotate(var(--turn)) scale(.8) } to { opacity:.72; transform:translateY(0) rotate(var(--turn)) scale(1) } }
     .tree { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transition:opacity .35s ease,visibility .35s ease; }
     body.santa-animation .tree,
     body.tree-visible .tree { opacity:.94 !important; visibility:visible !important; pointer-events:auto !important; }
     body.santa-animation .tree.tree-off,
-    body.tree-visible .tree.tree-off { opacity:.22 !important; filter:brightness(.12) grayscale(1) drop-shadow(0 0 2px #ffffff18) !important; pointer-events:auto !important; }
+    body.tree-visible .tree.tree-off { opacity:.94 !important; filter:none !important; animation:none !important; pointer-events:auto !important; }
     .party-popper-right { left:auto !important; right:12px !important; margin-left:0 !important; }
     .party-popper-right .cone { left:auto !important; right:8px !important; }
     @media(max-width:520px) { .party-popper-right { left:auto !important; right:4px !important; } }
@@ -377,7 +407,7 @@
         <stop offset="0" stop-color="#fff1b7"/>
         <stop offset="1" stop-color="#c9943f"/>
       </linearGradient>
-      <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="glow" filterUnits="objectBoundingBox" x="-1" y="-1" width="3" height="3" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feFlood flood-color="#ffd98a" flood-opacity=".72" result="glowColor"/><feComposite in="glowColor" in2="blur" operator="in" result="softGlow"/><feMerge><feMergeNode in="softGlow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     <path d="M130 14 L101 72 L117 68 L69 133 L91 128 L35 202 L82 190 L15 270 L245 270 L178 190 L225 202 L169 128 L191 133 L143 68 L159 72 Z"
       fill="url(#fir)" stroke="#b99559" stroke-opacity=".65" stroke-width="1.5"/>
@@ -438,7 +468,7 @@
       </div>
       <div class="status" id="status" aria-live="polite"></div>
       <div class="delivery-scene" id="deliveryScene" aria-hidden="true">
-        <div class="winter-house"><span class="house-roof"></span><span class="house-window"></span><span class="house-door"></span></div>
+        <div class="winter-house"><span class="house-roof"></span><span class="house-window" role="button" tabindex="0" aria-label="Выключить свет в окне дома"></span><span class="house-door" role="button" tabindex="0" aria-label="Постучать в дверь"><span class="house-door-message" id="houseDoorMessage">Тук-тук-тук</span></span></div>
         <div class="mailbox-post"></div>
         <div class="mailbox"><span class="mailbox-door"></span><span class="mailbox-slot"></span><span class="mailbox-flag"></span></div>
         <button class="delivery-letter" type="button" aria-label="Нажать на упавшее письмо"></button>
@@ -634,6 +664,44 @@
       deliveryDialogButton.onclick = null;
     }
 
+    // Small house interactions: tap the lit window to switch it off, or knock on the door.
+    const houseWindow = document.querySelector(".house-window");
+    const houseDoor = document.querySelector(".house-door");
+    const houseDoorMessage = document.getElementById("houseDoorMessage");
+    const toggleHouseWindow = event => {
+      event?.stopPropagation();
+      houseWindow.classList.toggle("lights-off");
+      houseWindow.setAttribute("aria-label", houseWindow.classList.contains("lights-off") ? "Включить свет в окне дома" : "Выключить свет в окне дома");
+    };
+    houseWindow.addEventListener("click", toggleHouseWindow);
+    houseWindow.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleHouseWindow(event); }
+    });
+    let doorMessageTimer;
+    const knockOnDoor = event => {
+      event?.stopPropagation();
+      houseDoorMessage.classList.add("visible");
+      clearTimeout(doorMessageTimer);
+      doorMessageTimer = window.setTimeout(() => houseDoorMessage.classList.remove("visible"), 2200);
+    };
+    houseDoor.addEventListener("click", knockOnDoor);
+    houseDoor.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); knockOnDoor(event); }
+    });
+
+    // Each tap on the snow leaves a soft grey boot print where the user stepped.
+    const snowdrifts = document.querySelector(".snowdrifts");
+    snowdrifts.addEventListener("click", event => {
+      if (event.target.closest(".footprint")) return;
+      const print = document.createElement("span");
+      print.className = "footprint";
+      const x = Math.max(12, Math.min(window.innerWidth - 36, event.clientX - 13));
+      print.style.left = `${x}px`;
+      print.style.bottom = `${Math.max(7, window.innerHeight - event.clientY - 18)}px`;
+      print.style.setProperty("--turn", snowdrifts.querySelectorAll(".footprint").length % 2 ? "-24deg" : "24deg");
+      snowdrifts.appendChild(print);
+    });
+
     async function submitCode() {
       if (busy || entered.length !== 4) return;
       busy = true;
@@ -654,8 +722,13 @@
           window.setTimeout(() => {
             if (deliveryStage !== "arrival") return;
             deliveryScene.classList.add("show-bubble");
-            showDeliveryDialog("Дедушка Мороз остановился у почтового ящика…", "Здравствуй, Дедушка Мороз, ты подарки мне принёс", startSantaDelivery);
-            deliveryStage = "waiting-for-greeting";
+            // Santa first says his cheerful greeting; the response button appears two seconds later.
+            deliveryStage = "santa-greeting";
+            window.setTimeout(() => {
+              if (deliveryStage !== "santa-greeting") return;
+              showDeliveryDialog("Дедушка Мороз остановился у почтового ящика…", "Здравствуй, Дедушка Мороз, ты подарки мне принёс?", startSantaDelivery);
+              deliveryStage = "waiting-for-greeting";
+            }, 2000);
           }, 3250);
         }, 520);
       } else {
