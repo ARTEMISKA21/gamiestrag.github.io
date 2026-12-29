@@ -65,7 +65,46 @@
     .status { min-height:22px; margin:17px 0 0; font:13px Arial,sans-serif; color:#f5dfb2 }
     .status.error { color:#ffb5a8 }
     .status.success { color:#c6f2c9 }
-    .panel { position:relative; perspective:1000px; transition:width .65s ease,height .65s ease,padding .65s ease,border-radius .65s ease,background .65s ease }
+    .panel { position:relative; perspective:1000px; transition:width .65s ease,height .65s ease,padding .65s ease,border-radius .65s ease,background .65s ease,opacity .5s ease,transform .5s ease }
+    .panel.pin-leaving { opacity:0; transform:scale(.97); pointer-events:none; }
+    .panel.envelope-ready { opacity:1; transform:none; }
+    /* Santa's little Christmas-mail delivery, shown after the PIN is accepted. */
+    .delivery-scene { display:none; position:fixed; z-index:20000; inset:0; overflow:hidden; pointer-events:none;
+      background:transparent; }
+    .delivery-scene.active { display:block; }
+    .winter-house { position:absolute; right:8%; bottom:22%; width:clamp(145px,22vw,245px); height:clamp(112px,18vw,190px);
+      background:linear-gradient(90deg,#71333a 0%,#a94e4d 48%,#77343c 100%); border:4px solid #e8c99a; border-radius:3px 3px 0 0; box-shadow:0 14px 34px #0008; }
+    .winter-house::before { content:""; position:absolute; z-index:2; left:-13%; top:-43%; width:126%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:7px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
+    .winter-house::after { content:""; position:absolute; right:12%; top:-24%; width:13%; height:32%; background:#57333a; border:3px solid #e6c99c; box-shadow:inset 0 0 0 3px #8b5550; }
+    .house-roof { display:none; }
+    .house-window { position:absolute; z-index:3; right:13%; top:22%; width:27%; height:29%; background:linear-gradient(135deg,#fff1b7,#e9a94f); border:5px solid #e9c995; box-shadow:0 0 24px 5px #ffd36b99,inset 0 0 0 3px #8d5544; }
+    .house-window::before,.house-window::after { content:""; position:absolute; background:#9a654d; }
+    .house-window::before { left:46%; top:0; width:5px; height:100%; }
+    .house-window::after { top:46%; left:0; height:5px; width:100%; }
+    .house-door { position:absolute; z-index:3; left:13%; bottom:0; width:25%; height:49%; background:linear-gradient(90deg,#452b31,#754047); border:4px solid #d7b783; border-bottom:0; border-radius:4px 4px 0 0; box-shadow:inset 0 0 0 3px #39252a; }
+    .house-door::after { content:""; position:absolute; right:12%; top:53%; width:6px; height:6px; border-radius:50%; background:#eacb87; }
+    .mailbox-post { position:absolute; z-index:1; right:36%; bottom:8%; height:28%; width:9px; background:linear-gradient(90deg,#704b39,#c69b66); }
+    .mailbox { position:absolute; z-index:3; right:calc(36% - 35px); bottom:35%; width:84px; height:62px; border:3px solid #f4d5a5;
+      border-radius:9px 9px 6px 6px; background:linear-gradient(145deg,#d9233e,#97182e); box-shadow:0 8px 18px #0006; }
+    .mailbox:before { content:""; position:absolute; inset:0 0 auto; height:22px; border-radius:6px 6px 0 0; background:#e84955; }
+    .mailbox-door { position:absolute; z-index:2; left:-2px; right:-2px; top:19px; height:39px; border:2px solid #f2d5a5; border-radius:2px 2px 5px 5px;
+      background:linear-gradient(145deg,#c51f38,#86172b); transform-origin:top; transition:transform .55s ease; }
+    .mailbox.open .mailbox-door { transform:rotateX(-112deg); }
+    .mailbox-slot { position:absolute; z-index:3; left:17px; top:12px; width:45px; height:5px; border-radius:5px; background:#5a1724; }
+    .mailbox-flag { position:absolute; right:-11px; top:4px; width:6px; height:34px; background:#f6d48f; transform:rotate(12deg); transform-origin:bottom; }
+    .mailbox.open .mailbox-flag { transform:rotate(12deg) translateY(-4px); }
+    .santa { position:absolute; z-index:5; left:-130px; bottom:20%; width:100px; height:120px; font-size:62px; filter:drop-shadow(0 7px 5px #0005); }
+    .santa-hat { position:absolute; left:0; bottom:0; }
+    .santa-bag { position:absolute; right:-4px; bottom:0; font-size:36px; }
+    .delivery-scene.active .santa { animation:santaWalk 4.2s linear forwards; }
+    .delivery-letter { display:none; position:absolute; z-index:20; right:calc(36% - 17px); bottom:35%; width:27px; height:38px; border:2px solid #ffdca7; cursor:pointer; pointer-events:none; touch-action:manipulation;
+      border-radius:3px; padding:0; appearance:none; -webkit-appearance:none; background:linear-gradient(135deg,#f22c48,#a50d2b); box-shadow:0 0 16px #ff365a; transform:rotate(-8deg); }
+    .delivery-scene.drop-letter .delivery-letter { display:block; animation:letterDropToSnow .85s .25s cubic-bezier(.2,.7,.25,1) forwards; }
+    /* Mailbox stays completely still when the letter is delivered. */
+    .delivery-snow { display:none; }
+    @keyframes santaWalk { from { transform:translateX(0) } to { transform:translateX(calc(100vw + 280px)) } }
+    @keyframes letterDropToSnow { 0% { transform:translateY(-28px) rotate(-8deg); opacity:1 } 65% { transform:translateY(105px) rotate(12deg); opacity:1 } 100% { transform:translateY(112px) rotate(8deg); opacity:1 } }
+    @media(max-width:520px) { .winter-house { right:3%; bottom:24%; } .mailbox-post { right:39%; } .mailbox { right:calc(39% - 35px); } .delivery-letter { right:calc(39% - 17px); } }
     .envelope-scene { display:none; position:absolute; z-index:6; inset:0; overflow:visible; border-radius:12px; pointer-events:none; }
     .panel.envelope-ready {
       width:min(430px,94vw); height:280px; padding:0;
@@ -84,39 +123,55 @@
       pointer-events:none;
     }
     .panel.envelope-ready > h1, .panel.envelope-ready > .dots, .panel.envelope-ready > .keypad, .panel.envelope-ready > .status { opacity:0; transform:scale(.88) translateY(-8px); pointer-events:none; transition:opacity .28s ease,transform .38s ease; }
-    .panel.envelope-ready .envelope-scene { display:block; pointer-events:auto; cursor:pointer; animation:envelopeAppear .65s ease both; }
+    .panel.envelope-ready .envelope-scene { display:block; pointer-events:none; animation:envelopeAppear .65s ease both; }
     .panel.envelope-ready.envelope-open::after { content:""; position:absolute; z-index:5; left:50%; top:58%; width:34px; height:34px; transform:translate(-50%,-50%) rotate(45deg); border:2px solid #f5d58e; border-radius:50% 50% 4px 50%; opacity:1; pointer-events:none; animation:sealFade .35s .55s forwards; }
     @keyframes sealFade { to { opacity:0; transform:translate(-50%,-50%) rotate(45deg) scale(.5); } }
-    .letter-paper { position:absolute; z-index:7; left:8%; right:8%; bottom:22px; height:218px; padding:0; color:#59432e; text-align:center; border-radius:7px; background:transparent; box-shadow:0 5px 22px #0005; opacity:1; transform:translateY(0); perspective:1000px; pointer-events:none; cursor:pointer; }
-    .panel.envelope-ready.envelope-open .letter-paper { z-index:7; animation:letterRise 1.05s .72s cubic-bezier(.2,.8,.2,1) forwards; pointer-events:auto; }
+    .letter-paper { position:absolute; z-index:7; left:8%; right:8%; bottom:22px; height:218px; padding:0; color:#59432e; text-align:center; border-radius:7px; background:transparent; box-shadow:0 5px 22px #0005; opacity:1; transform:translateY(0); perspective:1000px; pointer-events:auto; cursor:grab; }
+    .panel.envelope-ready.envelope-open .letter-paper { z-index:7; pointer-events:auto; cursor:grab; transition:transform .42s ease; }
+    .panel.envelope-ready.envelope-open .letter-paper.letter-raised { z-index:7 !important; transform:translateY(-17px); }
     .letter-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 1s cubic-bezier(.2,.75,.2,1); }
     .letter-face { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 18px; border-radius:7px; background:linear-gradient(145deg,#fffdf4,#f4e6c8); box-shadow:0 5px 22px #0005; backface-visibility:hidden; }
-    .letter-back { transform:rotateY(180deg); background:linear-gradient(145deg,#fff8e9,#ead6b4); color:#8d3438; font:italic 42px Georgia,serif; letter-spacing:.04em; }
+    .letter-back { transform:rotateY(180deg); background:linear-gradient(145deg,#fff8e9,#ead6b4); color:#b5162d; font:italic 42px Georgia,serif; letter-spacing:.04em; text-shadow:none; box-shadow:inset 0 0 0 1px #d9c29d; }
+    .letter-front { box-shadow:0 0 14px 3px #ffd36b66,0 5px 22px #0005; }
+    .letter-paper.delivery-sealed .letter-face { background:linear-gradient(145deg,#e7354c,#a90e2d); color:#ffe7c0; border:2px solid #f5d58e; }
+    .letter-paper.delivery-sealed .letter-front h2,
+    .letter-paper.delivery-sealed .letter-front p,
+    .letter-paper.delivery-sealed .letter-front .letter-sparkle { opacity:0; }
+    .letter-paper.delivery-sealed .letter-front:after { content:"✉"; position:absolute; font-size:62px; color:#ffe2b5; text-shadow:0 2px 10px #650b1c; }
+    .letter-paper.delivery-reveal { position:fixed !important; z-index:10000 !important; left:50% !important; top:50% !important; right:auto !important; bottom:auto !important;
+      width:min(430px,88vw) !important; height:280px !important; transform:translate(-50%,-50%) scale(1) !important;
+      transition:left .8s cubic-bezier(.2,.8,.2,1),top .8s cubic-bezier(.2,.8,.2,1),width .8s ease,height .8s ease,transform .8s ease !important; }
+    .letter-paper.delivery-reveal .letter-face { background:linear-gradient(145deg,#fffdf4,#f4e6c8); color:#59432e; border:0; }
+    .letter-paper.delivery-reveal .letter-front h2,
+    .letter-paper.delivery-reveal .letter-front p,
+    .letter-paper.delivery-reveal .letter-front .letter-sparkle { opacity:1; transition:opacity .45s .55s ease; }
+    .letter-paper.delivery-reveal .letter-front:after { opacity:0; transition:opacity .2s; }
     .letter-paper h2 { margin:4px 0 8px; font-size:23px; font-weight:normal; color:#8d3438; }
     .letter-paper p { margin:0 auto; max-width:340px; font:13px/1.35 Georgia,serif; }
     .letter-sparkle { color:#b88a43; letter-spacing:.35em; }
     .letter-sign { margin-top:14px; color:#9a633d; font-style:italic; }
     .letter-paper { touch-action:none; user-select:none; -webkit-user-select:none; }
     .letter-paper.dragging { transition:none !important; filter:drop-shadow(0 14px 18px #0007); }
-    .letter-paper.letter-detached { position:fixed; z-index:10000; margin:0; bottom:auto; left:var(--letter-left); top:var(--letter-top); width:var(--letter-width); right:auto; height:var(--letter-height); animation:letterLiftAway .72s cubic-bezier(.2,.7,.25,1) forwards; pointer-events:auto; }
-    .letter-paper.letter-detached .letter-inner { transform:rotateY(0deg); transition:transform .9s cubic-bezier(.2,.75,.2,1); }
-    .letter-paper.letter-detached.letter-flipped .letter-inner { transform:rotateY(180deg); }
+    .letter-paper.letter-detached { position:fixed; z-index:10000; margin:0; bottom:auto; left:var(--letter-left); top:var(--letter-top); width:var(--letter-width); right:auto; height:var(--letter-height); animation:letterLiftAway .72s cubic-bezier(.2,.7,.25,1) forwards; pointer-events:auto; cursor:pointer; }
+    .letter-paper.letter-detached:not(.letter-can-flip) { pointer-events:none; }
+    .letter-paper .letter-inner { transform:rotateY(0deg); transition:transform .9s cubic-bezier(.2,.75,.2,1); }
+    .letter-paper.letter-flipped .letter-inner { transform:rotateY(180deg); }
     .panel.envelope-ready.letter-picked { z-index:0 !important; animation:envelopeBaseDrop 1.55s .08s cubic-bezier(.55,.02,.85,.35) forwards; }
     .panel.envelope-ready.letter-picked::before { animation:none; }
     .envelope-shell { position:absolute; inset:0; z-index:8; pointer-events:none; }
     .envelope-front { position:absolute; z-index:9; left:0; right:0; bottom:0; height:72%; border-radius:8px 8px 13px 13px; background:linear-gradient(145deg,#c94e4e 0%,#b43a48 56%,#8e2938 100%); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%); box-shadow:0 14px 35px #0007; }
     .envelope-outline { position:absolute; z-index:11; left:0; right:0; top:28%; width:100%; height:72%; overflow:visible; pointer-events:none; }
     .envelope-outline path { fill:none; stroke:#f5d58e; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px #f5d58e66); }
-    .envelope-flap { position:absolute; z-index:12; left:0; right:0; top:0; height:100%; transform-origin:top center; background:transparent; clip-path:none; filter:drop-shadow(0 3px 4px #0005); backface-visibility:visible; }
+    .envelope-flap { position:absolute; z-index:12; left:0; right:0; top:0; height:100%; transform-origin:top center; background:transparent; clip-path:none; filter:drop-shadow(0 3px 4px #0005); backface-visibility:visible; pointer-events:auto; touch-action:none; cursor:grab; }
     /* Closed flap: a rounded rectangular top plus a shorter, slightly inset triangle ending exactly at the envelope V. */
     .envelope-flap::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:31%; border-radius:13px 13px 0 0; background:linear-gradient(145deg,#df7169 0%,#c94e52 58%,#a93645 100%); }
     .envelope-flap::after { content:""; position:absolute; z-index:2; left:-1%; width:102%; top:30%; height:40%; background:linear-gradient(155deg,#d96760 0%,#c14a50 52%,#a63243 100%); clip-path:polygon(0 0,100% 0,50% 100%); }
     .panel.envelope-ready.envelope-open .envelope-flap { animation:flapOpen .9s .08s ease-in-out forwards; transform-style:preserve-3d; }
     @keyframes envelopeAppear { from { opacity:0; transform:translateY(18px) scale(.8) } to { opacity:1; transform:translateY(0) scale(1) } }
     @keyframes letterRise { 0% { opacity:1; transform:translateY(0) } 100% { opacity:1; transform:translateY(-30px) } }
-    @keyframes letterLiftAway { 0% { transform:translateY(0) scale(1) } 55% { transform:translateY(-145px) scale(1.025) } 100% { transform:translateY(-118px) scale(1) } }
+    @keyframes letterLiftAway { 0% { transform:translateY(0) scale(1) } 55% { transform:translateY(-38px) scale(1.015) } 100% { transform:translateY(-28px) scale(1) } }
     @keyframes envelopeBaseDrop { 0% { opacity:1; transform:translateY(0) rotate(0) } 45% { opacity:.72; transform:translateY(150px) rotate(3deg) } 100% { opacity:.38; transform:translateY(430px) rotate(-8deg) } }
-    @keyframes flapOpen { from { transform:rotateX(0deg) } to { transform:rotateX(-155deg) } }
+    @keyframes flapOpen { from { transform:rotateX(var(--flap-start-angle, 0deg)) } to { transform:rotateX(-155deg) } }
     .notice { margin:13px 0 0; font:10px/1.45 Arial,sans-serif; color:#c6c0ad }
     .tree { z-index:4; }
     .footer { position:fixed; z-index:9; top:5px; left:0; right:0; margin:0; text-align:center; text-shadow:0 2px 12px #000; pointer-events:none }
@@ -209,6 +264,7 @@
     /* Keep envelope motion on compositor-friendly transform/opacity layers. */
     .panel { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
     .panel.envelope-ready { transition:background .35s ease,border-radius .35s ease,box-shadow .35s ease; }
+    .panel.pin-leaving, .panel.envelope-ready { transition:opacity .5s ease,transform .5s ease,background .35s ease,border-radius .35s ease,box-shadow .35s ease,width .65s ease,height .65s ease,padding .65s ease; }
     .panel.envelope-ready { will-change:background; }
     .panel.envelope-ready .envelope-scene { will-change:transform,opacity; transform:translateZ(0); }
     .panel.envelope-ready .letter-paper { will-change:transform,opacity; backface-visibility:hidden; }
@@ -241,16 +297,7 @@
       z-index:3;
     }
 
-    /* Red selection feedback when the letter is tapped/clicked. */
-    .letter-paper.letter-selected .letter-face {
-      outline:3px solid #ff3b45;
-      outline-offset:-3px;
-      box-shadow:0 0 0 4px #ff3b4566, 0 0 24px 8px #ff3b4588, 0 5px 22px #0005;
-    }
-    .letter-paper.letter-selected .letter-back {
-      outline:3px solid #ff3b45;
-      outline-offset:-3px;
-    }
+    
 
   </style>
 </head>
@@ -335,8 +382,16 @@
         <button class="key delete" id="delete" aria-label="Удалить последнюю цифру">⌫</button><button class="key" data-digit="0">0</button><button class="key confirm" id="confirm" aria-label="Подтвердить пароль">✓</button>
       </div>
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="delivery-scene" id="deliveryScene" aria-hidden="true">
+        <div class="winter-house"><span class="house-roof"></span><span class="house-window"></span><span class="house-door"></span></div>
+        <div class="mailbox-post"></div>
+        <div class="mailbox"><span class="mailbox-door"></span><span class="mailbox-slot"></span><span class="mailbox-flag"></span></div>
+        <button class="delivery-letter" type="button" aria-label="Нажать на упавшее письмо"></button>
+        <div class="santa"><span class="santa-hat">🎅</span><span class="santa-bag">🎁</span></div>
+        <div class="delivery-snow">❄　✦　❄　✦　❄</div>
+      </div>
       <div class="envelope-scene" aria-hidden="true">
-        <div class="letter-paper" id="loveLetter" role="button" tabindex="0" aria-label="Открыть письмо">
+        <div class="letter-paper" id="loveLetter" role="button" tabindex="0" aria-label="Перевернуть письмо">
           <div class="letter-inner">
             <div class="letter-face letter-front">
               <div class="letter-sparkle">✦ ❄ ✦</div>
@@ -509,8 +564,22 @@
       if (success) {
         status.className = "status success";
         status.textContent = "✦ С Новым годом! Пароль верный ✦";
-        document.querySelector(".panel").classList.add("envelope-ready");
-        document.querySelector(".envelope-scene").setAttribute("aria-hidden", "false");
+        const panel = document.querySelector(".panel");
+        const delivery = document.getElementById("deliveryScene");
+        // Move the fixed delivery scene out of the PIN card so the card can fade away independently.
+        document.body.appendChild(delivery);
+        panel.classList.add("pin-leaving");
+        delivery.setAttribute("aria-hidden", "false");
+        delivery.dataset.awaitingLetter = "true";
+        // Start Santa only after the password panel has smoothly disappeared.
+        window.setTimeout(() => {
+          delivery.classList.add("active");
+          // Santa reaches the postbox, drops off the red envelope, and continues off the right edge.
+          window.setTimeout(() => {
+            document.querySelector(".mailbox").classList.add("open");
+            delivery.classList.add("drop-letter");
+          }, 2850);
+        }, 520);
       } else {
         status.className = "status error";
         status.textContent = "Не правильно :(";
@@ -520,88 +589,149 @@
       busy = false;
     }
 
-    const envelopeScene = document.querySelector(".envelope-scene");
-    envelopeScene.addEventListener("click", event => {
-      if (event.target.closest(".letter-paper")) return;
+    const loveLetter = document.getElementById("loveLetter");
+    const deliveryScene = document.getElementById("deliveryScene");
+    const fallenLetter = deliveryScene.querySelector(".delivery-letter");
+    let deliveryFinished = false;
+    function openDeliveredEnvelope() {
+      if (deliveryFinished || deliveryScene.dataset.awaitingLetter !== "true") return;
+      deliveryFinished = true;
+      deliveryScene.dataset.awaitingLetter = "false";
+      deliveryScene.classList.remove("active");
+      deliveryScene.setAttribute("aria-hidden", "true");
       const panel = document.querySelector(".panel");
-      if (!panel.classList.contains("envelope-ready") || panel.classList.contains("envelope-open")) return;
-      panel.classList.add("envelope-open");
-      document.body.classList.add("party-time");
+      panel.classList.remove("pin-leaving");
+      panel.classList.add("envelope-ready");
+      document.querySelector(".envelope-scene").setAttribute("aria-hidden", "false");
+      loveLetter.classList.add("delivery-sealed");
+    }
+    fallenLetter.addEventListener("animationend", event => {
+      if (event.animationName === "letterDropToSnow") fallenLetter.style.pointerEvents = "auto";
+    });
+    fallenLetter.addEventListener("click", openDeliveredEnvelope);
+    fallenLetter.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openDeliveredEnvelope();
+      }
     });
 
-    const loveLetter = document.getElementById("loveLetter");
-    let letterPointerStartY = 0;
-    let letterDragOffset = 0;
-    let letterDragging = false;
-    let letterExtracted = false;
-    let letterSuppressClick = false;
+    const envelopeScene = document.querySelector(".envelope-scene");
+    const envelopeFlap = document.querySelector(".envelope-flap");
+    let flapStartY = 0;
+    let flapOffset = 0;
+    let flapDragging = false;
+    let envelopeOpened = false;
 
-    function startLetterDrag(event) {
-      if (letterExtracted || event.button > 0) return;
+    function startFlapDrag(event) {
+      if (envelopeOpened || event.button > 0) return;
+      flapDragging = true;
+      flapStartY = event.clientY;
+      flapOffset = 0;
+      envelopeFlap.style.transition = "none";
+      envelopeFlap.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
+    }
+    function moveFlapDrag(event) {
+      if (!flapDragging) return;
+      flapOffset = Math.min(0, Math.max(-145, event.clientY - flapStartY));
+      envelopeFlap.style.transform = `rotateX(${Math.abs(flapOffset) * 1.07}deg)`;
+    }
+    function finishFlapDrag() {
+      if (!flapDragging) return;
+      flapDragging = false;
+      envelopeFlap.style.transition = "transform .85s cubic-bezier(.2,.75,.2,1)";
+      if (flapOffset <= -35) {
+        envelopeOpened = true;
+        // Continue smoothly from the exact angle reached by the user's drag.
+        const currentAngle = Math.min(155, Math.abs(flapOffset) * 1.07);
+        envelopeFlap.style.transition = "none";
+        envelopeFlap.style.setProperty("--flap-start-angle", `-${currentAngle}deg`);
+        envelopeFlap.style.transform = `rotateX(-${currentAngle}deg)`;
+        void envelopeFlap.offsetWidth;
+        document.querySelector(".panel").classList.add("envelope-open");
+        document.body.classList.add("party-time");
+        envelopeFlap.style.animation = "flapOpen .9s ease-in-out forwards";
+        loveLetter.classList.remove("delivery-sealed");
+        loveLetter.setAttribute("aria-label", "Потянуть письмо вверх");
+        window.setTimeout(() => {
+          loveLetter.classList.add("letter-raised");
+        }, 980);
+      } else {
+        envelopeFlap.style.transition = "transform .45s ease";
+        envelopeFlap.style.transform = "rotateX(0deg)";
+        window.setTimeout(() => { envelopeFlap.style.transition = ""; }, 460);
+      }
+    }
+    envelopeFlap.addEventListener("pointerdown", startFlapDrag);
+    envelopeFlap.addEventListener("pointermove", moveFlapDrag);
+    envelopeFlap.addEventListener("pointerup", finishFlapDrag);
+    envelopeFlap.addEventListener("pointercancel", finishFlapDrag);
+
+    let letterDragStartY = 0;
+    let letterDragDelta = 0;
+    let letterDragging = false;
+    let letterDetached = false;
+    let letterPointerId = null;
+
+    loveLetter.addEventListener("pointerdown", event => {
+      if (!envelopeOpened || letterDetached || !loveLetter.classList.contains("letter-raised") || event.button > 0) return;
       letterDragging = true;
-      letterPointerStartY = event.clientY;
-      letterDragOffset = 0;
+      letterDragStartY = event.clientY;
+      letterDragDelta = 0;
+      letterPointerId = event.pointerId;
       loveLetter.classList.add("dragging");
       loveLetter.setPointerCapture?.(event.pointerId);
       event.preventDefault();
-    }
-
-    function moveLetterDrag(event) {
-      if (!letterDragging) return;
-      const delta = Math.min(0, event.clientY - letterPointerStartY);
-      letterDragOffset = Math.max(-180, delta);
-      loveLetter.style.transform = `translateY(${letterDragOffset}px)`;
-    }
-
-    function finishLetterDrag() {
-      if (!letterDragging) return;
+    });
+    loveLetter.addEventListener("pointermove", event => {
+      if (!letterDragging || event.pointerId !== letterPointerId) return;
+      letterDragDelta = Math.min(0, event.clientY - letterDragStartY);
+      loveLetter.style.transform = `translateY(${Math.max(-92, -17 + letterDragDelta)}px)`;
+    });
+    function finishLetterDrag(event) {
+      if (!letterDragging || (event && event.pointerId !== letterPointerId)) return;
       letterDragging = false;
       loveLetter.classList.remove("dragging");
-      if (letterDragOffset <= -45) {
-        letterExtracted = true;
-        letterSuppressClick = true;
+      if (letterDragDelta < -55) {
+        letterDetached = true;
         const rect = loveLetter.getBoundingClientRect();
         loveLetter.style.setProperty("--letter-left", rect.left + "px");
         loveLetter.style.setProperty("--letter-top", rect.top + "px");
         loveLetter.style.setProperty("--letter-width", rect.width + "px");
         loveLetter.style.setProperty("--letter-height", rect.height + "px");
-        loveLetter.style.setProperty("--drag-offset", `${letterDragOffset}px`);
-        loveLetter.style.transform = "";
         document.body.appendChild(loveLetter);
+        loveLetter.style.transform = "";
         loveLetter.classList.add("letter-detached");
-        document.querySelector(".envelope-scene").classList.add("letter-picked");
-        document.querySelector(".panel").classList.add("letter-picked");
-        loveLetter.setAttribute("aria-label", "Письмо. Нажми, чтобы увидеть надпись");
+        const envelopePanel = document.querySelector(".panel.envelope-ready");
+        envelopePanel.classList.add("letter-picked");
+        loveLetter.setAttribute("aria-label", "Письмо извлечено; дождитесь падения конверта, чтобы перевернуть");
+        // Play the original envelope drop; keep the extracted letter where it is.
+        const enableFlip = () => {
+          loveLetter.classList.add("letter-can-flip");
+          loveLetter.setAttribute("aria-label", "Перевернуть письмо");
+        };
+        envelopePanel.addEventListener("animationend", event => {
+          if (event.animationName === "envelopeBaseDrop") enableFlip();
+        }, { once:true });
+        window.setTimeout(enableFlip, 1750);
       } else {
-        loveLetter.style.transition = "transform .28s cubic-bezier(.2,.8,.2,1)";
-        loveLetter.style.transform = "translateY(0)";
-        window.setTimeout(() => {
-          loveLetter.style.transition = "";
-          loveLetter.style.transform = "";
-        }, 300);
+        loveLetter.style.transform = "";
       }
+      letterPointerId = null;
     }
-
-    loveLetter.addEventListener("pointerdown", startLetterDrag);
-    loveLetter.addEventListener("pointermove", moveLetterDrag);
     loveLetter.addEventListener("pointerup", finishLetterDrag);
     loveLetter.addEventListener("pointercancel", finishLetterDrag);
 
-    loveLetter.addEventListener("click", event => {
-      if (letterSuppressClick) {
-        letterSuppressClick = false;
-        event.preventDefault();
-        return;
-      }
-      if (!letterExtracted || loveLetter.classList.contains("letter-flipped")) return;
-      loveLetter.classList.add("letter-flipped");
-      loveLetter.setAttribute("aria-label", "Люблю");
+    // Flip is enabled only after the envelope has fallen away.
+    loveLetter.addEventListener("click", () => {
+      if (!letterDetached || !loveLetter.classList.contains("letter-can-flip")) return;
+      loveLetter.classList.toggle("letter-flipped");
     });
     loveLetter.addEventListener("keydown", event => {
-      if ((event.key === "Enter" || event.key === " ") && letterExtracted) {
+      if ((event.key === "Enter" || event.key === " ") && letterDetached && loveLetter.classList.contains("letter-can-flip")) {
         event.preventDefault();
         loveLetter.classList.toggle("letter-flipped");
-        loveLetter.setAttribute("aria-label", loveLetter.classList.contains("letter-flipped") ? "Люблю" : "Письмо");
       }
     });
 
