@@ -77,7 +77,7 @@
     .winter-house::before { content:""; position:absolute; z-index:2; left:-30%; top:-43%; width:160%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:9px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
     .winter-house::after { content:""; position:absolute; right:12%; top:-24%; width:13%; height:32%; background:#57333a; border:3px solid #e6c99c; box-shadow:inset 0 0 0 3px #8b5550; }
     .house-roof { display:none; }
-    .chimney-smoke { position:absolute; z-index:4; right:20%; top:-54%; width:34px; height:58px; pointer-events:none; }
+    .chimney-smoke { position:absolute; z-index:4; right:12%; top:-44%; width:34px; height:58px; pointer-events:none; }
     .chimney-smoke i { position:absolute; bottom:0; left:12px; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#e9edf0dd,#aab6bd99 65%,transparent 72%); filter:blur(2px); opacity:0; animation:chimneyPuff 3.8s ease-out infinite; }
     .chimney-smoke i:nth-child(2) { animation-delay:1.25s; left:3px; }
     .chimney-smoke i:nth-child(3) { animation-delay:2.5s; left:17px; }
@@ -250,6 +250,7 @@
     .celebration-blast { position:fixed; z-index:11; inset:0; overflow:hidden; pointer-events:none; opacity:0; }
     .celebration-blast .flash { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at 9% 88%,#fff7c899 0%,#ffc65b44 18%,transparent 55%); }
     .celebration-blast .wave { position:absolute; left:7%; bottom:7%; width:12vmin; height:12vmin; border:2px solid #ffe6a2; border-radius:50%; opacity:0; }
+    .celebration-blast .wave.from-right { left:auto; right:7%; }
     .blast-piece { position:absolute; left:7%; bottom:7%; width:var(--w); height:var(--h); border-radius:2px; background:var(--c); opacity:0; }
     .blast-piece.star { width:auto; height:auto; background:none; color:var(--c); font-size:var(--w); }
     .blast-piece.from-right { left:auto; right:7%; }
@@ -291,8 +292,19 @@
       .celebration-blast .wave { border-width:1.5px; }
     }
     @media(max-width:768px) {
-      html, body { min-height:100%; }
-      body { min-height:100svh; background-size:100% 100%, cover !important; background-position:center center, center center !important; background-repeat:no-repeat !important; background-attachment:scroll, scroll !important; }
+      html { min-height:100%; background:#071b18; }
+      body {
+        position:relative; min-height:100svh;
+        background-color:transparent !important;
+      }
+      /* На мобильных браузерах фон body иногда не рисуется на всю область экрана.
+         Переносим те же слои фона на фиксированный слой, унаследовав их с body. */
+      body::before {
+        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+        background:inherit;
+        background-color:#071b18; background-position:center center;
+        background-size:cover; background-repeat:no-repeat;
+      }
     }
     @media(prefers-reduced-motion:reduce) {
       .bulb{animation:none!important}
@@ -470,7 +482,7 @@
     </g>
     <path d="M90 345 H170" stroke="#c49a5b" stroke-width="3" stroke-linecap="round"/>
   </svg>
-  <div class="celebration-blast" id="celebrationBlast" aria-hidden="true"><div class="flash"></div><div class="wave"></div></div>
+  <div class="celebration-blast" id="celebrationBlast" aria-hidden="true"><div class="flash"></div><div class="wave"></div><div class="wave from-right"></div></div>
   <div class="party-popper" id="partyPopper" aria-hidden="true">
     <span class="cone"></span>
   </div>
