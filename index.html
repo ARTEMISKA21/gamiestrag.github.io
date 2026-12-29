@@ -74,9 +74,14 @@
     .delivery-scene.active { display:block; }
     .winter-house { position:absolute; pointer-events:auto; right:8%; bottom:38px; width:clamp(145px,22vw,245px); height:clamp(112px,18vw,190px);
       background:linear-gradient(90deg,#71333a 0%,#a94e4d 48%,#77343c 100%); border:4px solid #e8c99a; border-radius:3px 3px 0 0; box-shadow:0 14px 34px #0008; }
-    .winter-house::before { content:""; position:absolute; z-index:2; left:-13%; top:-43%; width:126%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:7px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
+    .winter-house::before { content:""; position:absolute; z-index:2; left:-30%; top:-43%; width:160%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:9px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
     .winter-house::after { content:""; position:absolute; right:12%; top:-24%; width:13%; height:32%; background:#57333a; border:3px solid #e6c99c; box-shadow:inset 0 0 0 3px #8b5550; }
     .house-roof { display:none; }
+    .chimney-smoke { position:absolute; z-index:4; right:20%; top:-54%; width:34px; height:58px; pointer-events:none; }
+    .chimney-smoke i { position:absolute; bottom:0; left:12px; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#e9edf0dd,#aab6bd99 65%,transparent 72%); filter:blur(2px); opacity:0; animation:chimneyPuff 3.8s ease-out infinite; }
+    .chimney-smoke i:nth-child(2) { animation-delay:1.25s; left:3px; }
+    .chimney-smoke i:nth-child(3) { animation-delay:2.5s; left:17px; }
+    @keyframes chimneyPuff { 0% { opacity:0; transform:translate(0,8px) scale(.45); } 18% { opacity:.62; } 100% { opacity:0; transform:translate(-9px,-52px) scale(1.7); } }
     .house-window { position:absolute; z-index:3; cursor:pointer; transition:filter .25s ease,background .25s ease,box-shadow .25s ease; right:13%; top:22%; width:27%; height:29%; background:linear-gradient(135deg,#fff1b7,#e9a94f); border:5px solid #e9c995; box-shadow:0 0 24px 5px #ffd36b99,inset 0 0 0 3px #8d5544; }
     .house-window.lights-off { background:linear-gradient(135deg,#594b45,#302a2b); box-shadow:inset 0 0 0 3px #8d5544; filter:brightness(.48); }
     .house-window::before,.house-window::after { content:""; position:absolute; background:#9a654d; }
@@ -108,6 +113,8 @@
     @keyframes santaWalk { from { transform:translateX(0) } to { transform:translateX(calc(100vw + 280px)) } }
     @keyframes letterDropToSnow { 0% { transform:translateY(-28px) rotate(-8deg); opacity:1 } 65% { transform:translateY(105px) rotate(12deg); opacity:1 } 100% { transform:translateY(112px) rotate(8deg); opacity:1 } }
     @media(max-width:520px) { .winter-house { right:3%; bottom:38px; } .mailbox-post { right:39%; } .mailbox { right:calc(39% - 35px); bottom:86px; } .delivery-letter { right:calc(39% - 17px); bottom:86px; } .santa { bottom:34px; } }
+    .envelope-prompt { position:absolute; z-index:30; left:50%; bottom:-38px; transform:translateX(-50%); padding:6px 12px; border:1px solid #e8c99a; border-radius:14px; background:#fff8e9; color:#813b3b; box-shadow:0 4px 12px #0005; font:italic 14px Georgia,serif; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; }
+    .panel.envelope-ready .envelope-prompt { opacity:1; transform:translate(-50%,0); }
     .envelope-scene { display:none; position:absolute; z-index:6; inset:0; overflow:visible; border-radius:12px; pointer-events:none; }
     .panel.envelope-ready {
       width:min(430px,94vw); height:280px; padding:0;
@@ -133,7 +140,11 @@
     .panel.envelope-ready.envelope-open .letter-paper { z-index:10; pointer-events:auto; cursor:grab; transition:transform .42s ease; }
     .panel.envelope-ready.envelope-open .letter-paper.letter-raised { z-index:1 !important; transform:translateY(-17px); }
     .letter-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 1s cubic-bezier(.2,.75,.2,1); }
-    .letter-face { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 18px; border-radius:7px; background:linear-gradient(145deg,#fffdf4,#f4e6c8); box-shadow:0 5px 22px #0005; backface-visibility:hidden; }
+    .letter-face { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 18px 34px; border-radius:7px; background:linear-gradient(145deg,#fffdf4,#f4e6c8); box-shadow:0 5px 22px #0005; backface-visibility:hidden; }
+    .letter-turn-hint { position:absolute; right:10px; bottom:7px; display:flex; align-items:center; gap:5px; color:#95683c; font:italic 12px Georgia,serif; opacity:.9; pointer-events:none; }
+    .letter-turn-hint .turn-arrow { display:inline-block; font:24px/1 Arial,sans-serif; transform:rotate(18deg); }
+    .letter-turn-hint.left { right:10px; left:auto; flex-direction:row; }
+    .letter-back .letter-turn-hint { color:#95683c; }
     .letter-back { transform:rotateY(180deg); background:linear-gradient(145deg,#fff8e9,#ead6b4); color:#b5162d; font:italic 42px Georgia,serif; letter-spacing:.04em; text-shadow:none; box-shadow:inset 0 0 0 1px #d9c29d; }
     .letter-front { box-shadow:0 0 14px 3px #ffd36b66,0 5px 22px #0005; }
     .letter-paper.delivery-sealed .letter-face { background:linear-gradient(145deg,#e7354c,#a90e2d); color:#ffe7c0; border:2px solid #f5d58e; }
@@ -180,7 +191,7 @@
     .footer { position:fixed; z-index:9; top:5px; left:0; right:0; margin:0; text-align:center; text-shadow:0 2px 12px #000; pointer-events:none }
     .date { margin-top:2px; font:12px Arial,sans-serif; letter-spacing:.3em; color:#f3dfb2 }
     .happy { margin-top:0; font-size:clamp(28px,6vw,40px); color:var(--gold); font-style:italic }
-    .tree { position:fixed; bottom:-28px; left:50%; right:auto; width:min(29vw,250px); transform:translateX(-50%); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a88) drop-shadow(0 0 38px #f8d98b44); pointer-events:auto; z-index:1; animation:treeAura 3s ease-in-out infinite alternate; }
+    .tree { position:fixed; bottom:-28px; left:40%; right:auto; width:min(29vw,250px); transform:translateX(-50%); opacity:.94; filter:drop-shadow(0 0 22px #f4d18a88) drop-shadow(0 0 38px #f8d98b44); pointer-events:auto; z-index:1; animation:treeAura 3s ease-in-out infinite alternate; }
     .tree circle { animation:ornamentGlow 2.4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
     /* Выключенная ёлка остаётся цветной и целой: гаснут только гирлянда, лампочки и звезда. */
     .tree.tree-off {
@@ -210,6 +221,11 @@
     .tree.tree-off > path:last-of-type { opacity:1 !important; }
     .tree.tree-off circle { animation:none !important; }
     .tree { transition:filter .3s ease; }
+    /* Remove transient blue tap/focus highlight from the scene objects. */
+    .delivery-scene *, .envelope-scene *, .tree { -webkit-tap-highlight-color:transparent; }
+    .delivery-scene *:focus, .delivery-scene *:focus-visible, .envelope-scene *:focus, .envelope-scene *:focus-visible, button:focus, button:focus-visible, [role="button"]:focus, [role="button"]:focus-visible { outline:0 !important; -webkit-tap-highlight-color:transparent; }
+    .delivery-scene button:focus, .delivery-scene [role="button"]:focus, .envelope-scene [role="button"]:focus { outline:none !important; box-shadow:none; }
+    .delivery-scene button:focus-visible, .delivery-scene [role="button"]:focus-visible, .envelope-scene [role="button"]:focus-visible { outline:none !important; }
     /* SVG receives a browser focus ring after clicking; remove the rectangular ring. */
     .tree:focus, .tree:focus-visible, .tree:active {
       outline:none !important;
@@ -259,7 +275,7 @@
     }
     @media(max-width:520px) {
       .scene{padding-top:120px}
-      .tree{width:34vw;left:50%;right:auto;opacity:.68;filter:drop-shadow(0 0 16px #f4d18a99) drop-shadow(0 0 28px #f8d98b55)}
+      .tree{width:34vw;left:38%;right:auto;opacity:.68;filter:drop-shadow(0 0 16px #f4d18a99) drop-shadow(0 0 28px #f8d98b55)}
       .party-popper{left:4px;bottom:5px;transform:scale(.72);transform-origin:bottom left}
       .party-popper-right{left:auto;right:4px;bottom:5px;transform:scale(.72);transform-origin:bottom right}
       .pull{top:46px}
@@ -468,7 +484,7 @@
       </div>
       <div class="status" id="status" aria-live="polite"></div>
       <div class="delivery-scene" id="deliveryScene" aria-hidden="true">
-        <div class="winter-house"><span class="house-roof"></span><span class="house-window" role="button" tabindex="0" aria-label="Выключить свет в окне дома"></span><span class="house-door" role="button" tabindex="0" aria-label="Постучать в дверь"><span class="house-door-message" id="houseDoorMessage">Тук-тук-тук</span></span></div>
+        <div class="winter-house"><span class="house-roof"></span><span class="chimney-smoke" aria-hidden="true"><i></i><i></i><i></i></span><span class="house-window" role="button" tabindex="0" aria-label="Выключить свет в окне дома"></span><span class="house-door" role="button" tabindex="0" aria-label="Постучать в дверь"><span class="house-door-message" id="houseDoorMessage">Тук-тук-тук</span></span></div>
         <div class="mailbox-post"></div>
         <div class="mailbox"><span class="mailbox-door"></span><span class="mailbox-slot"></span><span class="mailbox-flag"></span></div>
         <button class="delivery-letter" type="button" aria-label="Нажать на упавшее письмо"></button>
@@ -481,10 +497,11 @@
           <div class="letter-inner">
             <div class="letter-face letter-front">
               <div class="letter-sparkle">✦ ❄ ✦</div>
+              <span class="letter-turn-hint"><span class="turn-arrow">↻</span>Повернуть</span>
               <h2>С Новым годом!</h2>
               <p>Кира, с Новым годом! 🎉 Пусть волшебство этой ночи наполнит твою жизнь яркими красками. Желаю тебе, чтобы Дед Мороз принес в мешке не только подарки 🎁, но и крепкое здоровье и много счастливых моментов. Пусть новый год будет похож на добрую сказку, где все мечты сбываются, а чудеса случаются! ✨</p>
             </div>
-            <div class="letter-face letter-back">Люблю ❤️</div>
+            <div class="letter-face letter-back">Люблю ❤️<span class="letter-turn-hint"><span class="turn-arrow">↻</span>Повернуть</span></div>
           </div>
         </div>
         <div class="envelope-shell">
@@ -494,6 +511,7 @@
         <svg class="envelope-outline" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 42 L100 0"/></svg>
         <div class="envelope-flap"></div>
       </div>
+      <div class="envelope-prompt" aria-live="polite">Ну что там, открывай скорее!</div>
     </section>
     <footer class="footer">
       <div class="happy">Happy New Year</div>
@@ -973,19 +991,38 @@
           imagePromises.push(typeof img.decode === 'function' ? img.decode().catch(() => {}) : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
         }
         document.querySelectorAll('img').forEach(img => {
-          if (img.complete) return;
-          imagePromises.push(typeof img.decode === 'function' ? img.decode().catch(() => {}) : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
+          if (typeof img.decode === 'function') imagePromises.push(img.decode().catch(() => {}));
+          else if (!img.complete) imagePromises.push(new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
         });
+        // Decode every CSS background image before revealing the page (including data URLs).
+        const cssImages = new Set();
+        for (const sheet of Array.from(document.styleSheets)) {
+          let rules; try { rules = sheet.cssRules; } catch (_) { continue; }
+          for (const rule of Array.from(rules || [])) {
+            if (!rule.style) continue;
+            const value = rule.style.backgroundImage || '';
+            for (const m of value.matchAll(/url\(["']?(.*?)["']?\)/g)) if (m[1]) cssImages.add(m[1]);
+          }
+        }
+        for (const src of cssImages) {
+          const img = new Image(); img.src = src;
+          imagePromises.push(typeof img.decode === 'function' ? img.decode().catch(() => {}) : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; }));
+        }
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
         await Promise.all(imagePromises);
         // Wait until the browser has finished loading the page's styles/scripts and queued resources.
         if (document.readyState !== 'complete') {
           await new Promise(resolve => window.addEventListener('load', resolve, { once:true }));
         }
-        // Let layout, SVG filters and the first composited frame settle before hiding the loader.
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); 
-        // Give the browser two frames to build the initial layers before interaction.
+        // Force style calculation for animated scenes so keyframes, SVG and layout are parsed
+        // before the user enters; do not keep every effect permanently in GPU memory.
+        document.querySelectorAll('.tree, .garland, .bulb, .flake, .winter-house, .chimney-smoke, .santa, .mailbox, .letter-paper, .envelope-flap, .party-popper, .celebration-blast').forEach(el => {
+          void getComputedStyle(el).animationName;
+          void el.getBoundingClientRect();
+        });
+        // Let layout, image decoding and the first composited frames settle.
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
       } catch (_) { /* Never block the page if a browser lacks a preload feature. */ }
       finish();
     })();
