@@ -77,13 +77,14 @@
     .winter-house::before { content:""; position:absolute; z-index:2; left:-30%; top:-43%; width:160%; height:52%; background:linear-gradient(160deg,#65333c,#39232e); clip-path:polygon(50% 0,100% 100%,0 100%); border-bottom:9px solid #e9d8bd; filter:drop-shadow(0 5px 4px #0007); }
     .winter-house::after { content:""; position:absolute; right:12%; top:-24%; width:13%; height:32%; background:#57333a; border:3px solid #e6c99c; box-shadow:inset 0 0 0 3px #8b5550; }
     .house-roof { display:none; }
-    .chimney-smoke { position:absolute; z-index:4; right:12%; top:-44%; width:34px; height:58px; pointer-events:none; }
+    .chimney-smoke { position:absolute; z-index:4; right:12%; top:-60%; width:34px; height:58px; pointer-events:none; }
     .chimney-smoke i { position:absolute; bottom:0; left:12px; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#e9edf0dd,#aab6bd99 65%,transparent 72%); filter:blur(2px); opacity:0; animation:chimneyPuff 3.8s ease-out infinite; }
     .chimney-smoke i:nth-child(2) { animation-delay:1.25s; left:3px; }
     .chimney-smoke i:nth-child(3) { animation-delay:2.5s; left:17px; }
     @keyframes chimneyPuff { 0% { opacity:0; transform:translate(0,8px) scale(.45); } 18% { opacity:.62; } 100% { opacity:0; transform:translate(-9px,-52px) scale(1.7); } }
     .house-window { position:absolute; z-index:3; cursor:pointer; transition:filter .25s ease,background .25s ease,box-shadow .25s ease; right:13%; top:22%; width:27%; height:29%; background:linear-gradient(135deg,#fff1b7,#e9a94f); border:5px solid #e9c995; box-shadow:0 0 24px 5px #ffd36b99,inset 0 0 0 3px #8d5544; }
     .house-window.lights-off { background:linear-gradient(135deg,#594b45,#302a2b); box-shadow:inset 0 0 0 3px #8d5544; filter:brightness(.48); }
+    .winter-house.lights-off .chimney-smoke { display:none !important; }
     .house-window::before,.house-window::after { content:""; position:absolute; background:#9a654d; }
     .house-window::before { left:46%; top:0; width:5px; height:100%; }
     .house-window::after { top:46%; left:0; height:5px; width:100%; }
@@ -236,9 +237,10 @@
     .garland.garland-off .pull:after { opacity:.3; filter:grayscale(1); }
     /* Minimal custom white ring cursor on pointer devices. */
     html.has-custom-cursor, html.has-custom-cursor body, html.has-custom-cursor body * { cursor:none !important; }
-    #customCursor { display:none; position:fixed; z-index:2147483647; left:0; top:0; width:19px; height:19px; border:2px solid #fff; border-radius:50%; background:rgba(255,255,255,.10); box-shadow:0 0 8px #fff9,0 0 18px #fff5; pointer-events:none; transform:translate(-50%,-50%); opacity:0; transition:width .12s ease,height .12s ease,background .12s ease,opacity .12s ease; }
-    html.has-custom-cursor #customCursor { display:block; }
-    #customCursor.cursor-down { width:13px; height:13px; background:rgba(255,255,255,.28); }
+    #customCursor { display:none; position:fixed; z-index:2147483647; left:0; top:0; width:28px; height:28px; color:#fff; font:30px/28px Arial,sans-serif; text-align:center; text-shadow:0 0 8px #fff9,0 0 18px #fff5; pointer-events:none; transform:translate(-50%,-54%); opacity:0; transition:opacity .12s ease,transform .12s ease; }
+    #customCursor::before { content:"♡"; }
+    html.has-custom-cursor #customCursor, html.has-touch-cursor #customCursor { display:block; }
+    #customCursor.cursor-down { transform:translate(-50%,-54%) scale(.88); }
     @keyframes treeAura { from { filter:drop-shadow(0 0 12px #f4d18a66) drop-shadow(0 0 22px #f8d98b22) } to { filter:drop-shadow(0 0 27px #f4d18acc) drop-shadow(0 0 48px #f8d98b66) } }
     @keyframes ornamentGlow { from { filter:brightness(.85) } to { filter:brightness(1.35) } }
 
@@ -295,15 +297,12 @@
       html { min-height:100%; background:#071b18; }
       body {
         position:relative; min-height:100svh;
-        background-color:transparent !important;
-      }
-      /* На мобильных браузерах фон body иногда не рисуется на всю область экрана.
-         Переносим те же слои фона на фиксированный слой, унаследовав их с body. */
-      body::before {
-        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-        background:inherit;
-        background-color:#071b18; background-position:center center;
-        background-size:cover; background-repeat:no-repeat;
+        /* Показываем фотографию целиком на узком экране, не обрезая края через cover. */
+        background-color:#071b18 !important;
+        background-position:center top !important;
+        background-size:contain !important;
+        background-repeat:no-repeat !important;
+        background-attachment:fixed !important;
       }
     }
     @media(prefers-reduced-motion:reduce) {
@@ -531,7 +530,7 @@
         <svg class="envelope-outline" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 42 L100 0"/></svg>
         <div class="envelope-flap"></div>
       </div>
-      <div class="envelope-prompt" aria-live="polite">Ну что там, открывай скорее!</div>
+      <div class="envelope-prompt" aria-live="polite"><span>Ну что там, </span><span id="envelopePromptWord">открывай</span><span> скорее!</span></div>
     </section>
     <footer class="footer">
       <div class="happy">Happy New Year</div>
@@ -649,6 +648,29 @@
       document.addEventListener("mouseleave", () => { customCursor.style.opacity = "0"; });
       document.addEventListener("mouseenter", () => { customCursor.style.opacity = "1"; });
     }
+    // Touch: show the heart on contact, keep it visible while the finger is held
+    // or dragged, and hide it only when the finger is lifted.
+    if (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer:coarse)").matches) {
+      document.documentElement.classList.add("has-touch-cursor");
+      const moveTouchCursor = event => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        customCursor.style.left = event.clientX + "px";
+        customCursor.style.top = event.clientY + "px";
+        customCursor.style.opacity = "1";
+      };
+      document.addEventListener("pointerdown", event => {
+        moveTouchCursor(event);
+        if (event.pointerType === "touch" || event.pointerType === "pen") customCursor.classList.add("cursor-down");
+      }, { passive:true });
+      document.addEventListener("pointermove", moveTouchCursor, { passive:true });
+      const releaseTouchCursor = event => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        customCursor.classList.remove("cursor-down");
+        customCursor.style.opacity = "0";
+      };
+      document.addEventListener("pointerup", releaseTouchCursor, { passive:true });
+      document.addEventListener("pointercancel", releaseTouchCursor, { passive:true });
+    }
     // Disable copying page text and the browser text-selection menu.
     ["copy", "cut", "contextmenu", "selectstart"].forEach(type => {
       document.addEventListener(type, event => event.preventDefault());
@@ -709,6 +731,7 @@
     const toggleHouseWindow = event => {
       event?.stopPropagation();
       houseWindow.classList.toggle("lights-off");
+      houseWindow.closest(".winter-house")?.classList.toggle("lights-off", houseWindow.classList.contains("lights-off"));
       houseWindow.setAttribute("aria-label", houseWindow.classList.contains("lights-off") ? "Включить свет в окне дома" : "Выключить свет в окне дома");
     };
     houseWindow.addEventListener("click", toggleHouseWindow);
@@ -878,6 +901,27 @@
         envelopeFlap.style.transform = `rotateX(-${currentAngle}deg)`;
         void envelopeFlap.offsetWidth;
         document.querySelector(".panel").classList.add("envelope-open");
+        // Анимированно меняем только слово: стираем «открывай» и печатаем «доставай».
+        const promptWord = document.getElementById("envelopePromptWord");
+        if (promptWord) {
+          const oldWord = "открывай";
+          const newWord = "доставай";
+          let remaining = oldWord.length;
+          promptWord.textContent = oldWord;
+          const eraseTimer = window.setInterval(() => {
+            remaining -= 1;
+            promptWord.textContent = oldWord.slice(0, remaining);
+            if (remaining <= 0) {
+              window.clearInterval(eraseTimer);
+              let typed = 0;
+              const typeTimer = window.setInterval(() => {
+                typed += 1;
+                promptWord.textContent = newWord.slice(0, typed);
+                if (typed >= newWord.length) window.clearInterval(typeTimer);
+              }, 115);
+            }
+          }, 85);
+        }
         document.body.classList.add("party-time");
         envelopeFlap.style.animation = "flapOpen .9s ease-in-out forwards";
         loveLetter.classList.remove("delivery-sealed");
