@@ -296,13 +296,16 @@
     @media(max-width:768px) {
       html { min-height:100%; background:#071b18; }
       body {
-        position:relative; min-height:100svh;
-        /* Показываем фотографию целиком на узком экране, не обрезая края через cover. */
+        position:relative;
+        min-height:100svh;
+        min-height:100dvh;
+        /* Масштабируем фото по высоте, сохраняя исходные пропорции: без растяжения по ширине. */
         background-color:#071b18 !important;
         background-position:center top !important;
-        background-size:contain !important;
+        background-size:100% 100%, auto 100svh !important;
+        background-size:100% 100%, auto 100dvh !important;
         background-repeat:no-repeat !important;
-        background-attachment:fixed !important;
+        background-attachment:scroll !important;
       }
     }
     @media(prefers-reduced-motion:reduce) {
@@ -531,6 +534,20 @@
       .snow .flake {
         animation-duration: 28s !important;
       }
+    }
+
+    /* Final phone-specific overrides: photo is height-scaled, never distorted. */
+    @media (max-width: 768px) {
+      body {
+        background-position: center top !important;
+        background-size: 100% 100%, auto 100dvh !important;
+        background-repeat: no-repeat !important;
+      }
+    }
+    #customCursor {
+      will-change: left, top, opacity, transform;
+      -webkit-user-select: none;
+      user-select: none;
     }
   </style>
 </head>
@@ -762,25 +779,50 @@
       document.addEventListener("mouseleave", () => { customCursor.style.opacity = "0"; });
       document.addEventListener("mouseenter", () => { customCursor.style.opacity = "1"; });
     }
-    // Touch: show the heart on contact, keep it visible while the finger is held
-    // or dragged, and hide it only when the finger is lifted.
+    // Touch cursor: follow the finger continuously while pressed, including the
+    // password and Santa-delivery scenes. After release, leave it visible briefly
+    // so a normal tap is still perceptible instead of disappearing instantly.
     if (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer:coarse)").matches) {
       document.documentElement.classList.add("has-touch-cursor");
+      let touchCursorHideTimer = 0;
+      const touchPointers = new Set();
+      const isTouchPointer = event => event.pointerType === "touch" || event.pointerType === "pen";
       const moveTouchCursor = event => {
-        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        if (!isTouchPointer(event)) return;
         customCursor.style.left = event.clientX + "px";
         customCursor.style.top = event.clientY + "px";
         customCursor.style.opacity = "1";
       };
+      const cancelTouchCursorHide = () => {
+        if (touchCursorHideTimer) {
+          clearTimeout(touchCursorHideTimer);
+          touchCursorHideTimer = 0;
+        }
+      };
       document.addEventListener("pointerdown", event => {
+        if (!isTouchPointer(event)) return;
+        cancelTouchCursorHide();
+        touchPointers.add(event.pointerId);
         moveTouchCursor(event);
-        if (event.pointerType === "touch" || event.pointerType === "pen") customCursor.classList.add("cursor-down");
+        customCursor.classList.add("cursor-down");
+        customCursor.style.opacity = "1";
       }, { passive:true });
-      document.addEventListener("pointermove", moveTouchCursor, { passive:true });
+      document.addEventListener("pointermove", event => {
+        if (!isTouchPointer(event)) return;
+        // Keep tracking during the entire hold/drag, not just at initial contact.
+        moveTouchCursor(event);
+        if (touchPointers.has(event.pointerId)) customCursor.style.opacity = "1";
+      }, { passive:true });
       const releaseTouchCursor = event => {
-        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        if (!isTouchPointer(event)) return;
+        touchPointers.delete(event.pointerId);
+        if (touchPointers.size) return;
         customCursor.classList.remove("cursor-down");
-        customCursor.style.opacity = "0";
+        cancelTouchCursorHide();
+        touchCursorHideTimer = window.setTimeout(() => {
+          if (!touchPointers.size) customCursor.style.opacity = "0";
+          touchCursorHideTimer = 0;
+        }, 1100);
       };
       document.addEventListener("pointerup", releaseTouchCursor, { passive:true });
       document.addEventListener("pointercancel", releaseTouchCursor, { passive:true });
