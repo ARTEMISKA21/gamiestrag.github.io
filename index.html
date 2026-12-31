@@ -165,7 +165,7 @@
     .letter-paper p { margin:0 auto; max-width:340px; font:13px/1.35 Georgia,serif; }
     .letter-sparkle { color:#b88a43; letter-spacing:.35em; }
     .letter-sign { margin-top:14px; color:#9a633d; font-style:italic; }
-    .letter-paper { touch-action:none; user-select:none; -webkit-user-select:none; }
+    .letter-paper { touch-action:none; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
     .letter-paper.dragging { z-index:1 !important; transition:none !important; filter:drop-shadow(0 14px 18px #0007); }
     .letter-paper.letter-detached { position:fixed; z-index:10000; margin:0; bottom:auto; left:var(--letter-left); top:var(--letter-top); width:var(--letter-width); right:auto; height:var(--letter-height); animation:letterLiftAway .9s cubic-bezier(.2,.7,.25,1) both; pointer-events:auto; cursor:pointer; }
     .letter-paper.letter-detached:not(.letter-can-flip) { pointer-events:none; }
@@ -1126,23 +1126,13 @@
     let letterDetached = false;
     let letterPointerId = null;
 
-    loveLetter.addEventListener("pointerdown", event => {
-      if (!envelopeOpened || letterDetached || !loveLetter.classList.contains("letter-raised") || event.button > 0) return;
-      letterDragging = true;
-      letterDragStartY = event.clientY;
-      letterDragDelta = 0;
-      letterPointerId = event.pointerId;
-      loveLetter.classList.add("dragging");
-      try { loveLetter.setPointerCapture(event.pointerId); } catch (_) {}
-      event.preventDefault();
-    });
-
-    loveLetter.addEventListener("pointermove", event => {
-      if (!letterDragging || event.pointerId !== letterPointerId) return;
-      letterDragDelta = Math.min(0, event.clientY - letterDragStartY);
-      // Keep the original short pull distance; the letter follows the finger within it.
-      loveLetter.style.transform = `translateY(${Math.max(-38, -17 + letterDragDelta)}px)`;
-    });
+    function updateLetterDrag(clientY) {
+      if (!letterDragging) return;
+      letterDragDelta = Math.min(0, clientY - letterDragStartY);
+      // Keep the original pull distance, but apply every movement immediately.
+      const offset = Math.max(-38, -17 + letterDragDelta);
+      loveLetter.style.transform = `translate3d(0, ${offset}px, 0)`;
+    }
 
     function detachLetterFromEnvelope() {
       if (letterDetached) return;
@@ -1153,7 +1143,6 @@
       loveLetter.style.setProperty("--letter-width", rect.width + "px");
       loveLetter.style.setProperty("--letter-height", rect.height + "px");
       document.body.appendChild(loveLetter);
-      // Clear the finger-following transform before starting the independent lift animation.
       loveLetter.style.transform = "";
       loveLetter.classList.add("letter-detached");
 
@@ -1171,18 +1160,19 @@
       loveLetter.addEventListener("animationend", event => {
         if (event.animationName === "letterLiftAway") enableFlip();
       });
-      // Fallback for browsers that don't dispatch animationend after tab suspension.
       window.setTimeout(enableFlip, 1100);
     }
 
     function finishLetterDrag(event) {
-      if (!letterDragging || (event && event.pointerId !== letterPointerId)) return;
+      if (!letterDragging) return;
+      if (event && event.pointerId != null && letterPointerId != null &&
+          event.pointerId !== letterPointerId) return;
+
       letterDragging = false;
       loveLetter.classList.remove("dragging");
-      // The visible pull is capped at 38px from its original position.
-      // A 20px upward finger movement reaches that cap, so use a reachable threshold.
-      const shouldDetach = letterDragDelta <= -20;
+      const shouldDetach = letterDragDelta <= -14;
       letterPointerId = null;
+
       if (shouldDetach) {
         detachLetterFromEnvelope();
       } else {
@@ -1190,18 +1180,34 @@
       }
     }
 
-    loveLetter.addEventListener("pointerup", finishLetterDrag);
-    loveLetter.addEventListener("pointercancel", event => {
+    loveLetter.addEventListener("pointerdown", event => {
+      if (!envelopeOpened || letterDetached ||
+          !loveLetter.classList.contains("letter-raised") ||
+          (event.pointerType === "mouse" && event.button > 0)) return;
+
+      letterDragging = true;
+      letterDragStartY = event.clientY;
+      letterDragDelta = 0;
+      letterPointerId = event.pointerId;
+      loveLetter.classList.add("dragging");
+      try { loveLetter.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    });
+
+    // Listen on window as well as the letter: some mobile browsers retarget or
+    // interrupt captured pointer events while the finger moves near an edge.
+    window.addEventListener("pointermove", event => {
       if (!letterDragging || event.pointerId !== letterPointerId) return;
-      letterDragging = false;
-      letterPointerId = null;
-      loveLetter.classList.remove("dragging");
-      if (letterDragDelta <= -20) {
-        detachLetterFromEnvelope();
-      } else {
-        letterDragDelta = 0;
-        loveLetter.style.transform = "";
-      }
+      updateLetterDrag(event.clientY);
+      event.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener("pointerup", finishLetterDrag);
+    window.addEventListener("pointercancel", event => {
+      if (!letterDragging || event.pointerId !== letterPointerId) return;
+      // Treat a mobile browser's early pointer-cancel like a release, using
+      // the last recorded finger position rather than snapping the letter back.
+      finishLetterDrag(event);
     });
 
     loveLetter.addEventListener("click", () => {
