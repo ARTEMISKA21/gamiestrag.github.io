@@ -539,7 +539,9 @@
     /* Final phone-specific overrides: photo is height-scaled, never distorted. */
     @media (max-width: 768px) {
       body {
-        background-position: center top !important;
+        /* Показываем правую часть фото: само изображение смещено влево,
+           при этом масштабируется по высоте без изменения пропорций. */
+        background-position: right top !important;
         background-size: 100% 100%, auto 100dvh !important;
         background-repeat: no-repeat !important;
       }
@@ -779,53 +781,83 @@
       document.addEventListener("mouseleave", () => { customCursor.style.opacity = "0"; });
       document.addEventListener("mouseenter", () => { customCursor.style.opacity = "1"; });
     }
-    // Touch cursor: follow the finger continuously while pressed, including the
-    // password and Santa-delivery scenes. After release, leave it visible briefly
-    // so a normal tap is still perceptible instead of disappearing instantly.
+    // Touch cursor: track the finger for the full duration of a press/drag.
+    // Use both Pointer Events and Touch Events because some mobile browsers
+    // stop delivering pointermove during scrolling or scene transitions.
     if (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer:coarse)").matches) {
       document.documentElement.classList.add("has-touch-cursor");
       let touchCursorHideTimer = 0;
-      const touchPointers = new Set();
-      const isTouchPointer = event => event.pointerType === "touch" || event.pointerType === "pen";
-      const moveTouchCursor = event => {
-        if (!isTouchPointer(event)) return;
-        customCursor.style.left = event.clientX + "px";
-        customCursor.style.top = event.clientY + "px";
-        customCursor.style.opacity = "1";
-      };
+      const activeTouchIds = new Set();
+
       const cancelTouchCursorHide = () => {
         if (touchCursorHideTimer) {
           clearTimeout(touchCursorHideTimer);
           touchCursorHideTimer = 0;
         }
       };
-      document.addEventListener("pointerdown", event => {
-        if (!isTouchPointer(event)) return;
-        cancelTouchCursorHide();
-        touchPointers.add(event.pointerId);
-        moveTouchCursor(event);
-        customCursor.classList.add("cursor-down");
+      const placeTouchCursor = (x, y) => {
+        customCursor.style.left = x + "px";
+        customCursor.style.top = y + "px";
         customCursor.style.opacity = "1";
-      }, { passive:true });
-      document.addEventListener("pointermove", event => {
-        if (!isTouchPointer(event)) return;
-        // Keep tracking during the entire hold/drag, not just at initial contact.
-        moveTouchCursor(event);
-        if (touchPointers.has(event.pointerId)) customCursor.style.opacity = "1";
-      }, { passive:true });
-      const releaseTouchCursor = event => {
-        if (!isTouchPointer(event)) return;
-        touchPointers.delete(event.pointerId);
-        if (touchPointers.size) return;
+      };
+      const showTouchCursor = (x, y) => {
+        cancelTouchCursorHide();
+        placeTouchCursor(x, y);
+        customCursor.classList.add("cursor-down");
+      };
+      const releaseTouchCursor = () => {
+        if (activeTouchIds.size) return;
         customCursor.classList.remove("cursor-down");
         cancelTouchCursorHide();
+        // Keep the cursor visible after release; hide only after the linger period.
         touchCursorHideTimer = window.setTimeout(() => {
-          if (!touchPointers.size) customCursor.style.opacity = "0";
+          if (!activeTouchIds.size) customCursor.style.opacity = "0";
           touchCursorHideTimer = 0;
-        }, 1100);
+        }, 1400);
       };
-      document.addEventListener("pointerup", releaseTouchCursor, { passive:true });
-      document.addEventListener("pointercancel", releaseTouchCursor, { passive:true });
+
+      document.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        activeTouchIds.add(event.pointerId);
+        showTouchCursor(event.clientX, event.clientY);
+      }, { passive:true });
+      document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        placeTouchCursor(event.clientX, event.clientY);
+        if (activeTouchIds.has(event.pointerId)) customCursor.classList.add("cursor-down");
+      }, { passive:true });
+      const pointerRelease = event => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        activeTouchIds.delete(event.pointerId);
+        releaseTouchCursor();
+      };
+      document.addEventListener("pointerup", pointerRelease, { passive:true });
+      document.addEventListener("pointercancel", pointerRelease, { passive:true });
+
+      // Fallback / reinforcement for mobile browsers with unreliable pointermove.
+      document.addEventListener("touchstart", event => {
+        for (const touch of event.changedTouches) {
+          activeTouchIds.add("touch-" + touch.identifier);
+          showTouchCursor(touch.clientX, touch.clientY);
+        }
+      }, { passive:true });
+      document.addEventListener("touchmove", event => {
+        const touch = event.touches[event.touches.length - 1];
+        if (!touch) return;
+        // A held finger always updates the cursor, regardless of how long it is held.
+        placeTouchCursor(touch.clientX, touch.clientY);
+        customCursor.classList.add("cursor-down");
+      }, { passive:true });
+      const touchRelease = event => {
+        for (const touch of event.changedTouches) activeTouchIds.delete("touch-" + touch.identifier);
+        // Pointer Events and Touch Events can both fire for one gesture; allow
+        // either event family to finish without hiding while another finger is down.
+        if (event.touches && event.touches.length) return;
+        activeTouchIds.clear();
+        releaseTouchCursor();
+      };
+      document.addEventListener("touchend", touchRelease, { passive:true });
+      document.addEventListener("touchcancel", touchRelease, { passive:true });
     }
     // Disable copying page text and the browser text-selection menu.
     ["copy", "cut", "contextmenu", "selectstart"].forEach(type => {
