@@ -165,7 +165,8 @@
     .letter-paper p { margin:0 auto; max-width:340px; font:13px/1.35 Georgia,serif; }
     .letter-sparkle { color:#b88a43; letter-spacing:.35em; }
     .letter-sign { margin-top:14px; color:#9a633d; font-style:italic; }
-    .letter-paper { touch-action:none; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+    .letter-paper { touch-action:none !important; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+    .letter-paper.dragging { transition:none !important; will-change:transform; }
     .letter-paper.dragging { z-index:1 !important; transition:none !important; filter:drop-shadow(0 14px 18px #0007); }
     .letter-paper.letter-detached { position:fixed; z-index:10000; margin:0; bottom:auto; left:var(--letter-left); top:var(--letter-top); width:var(--letter-width); right:auto; height:var(--letter-height); animation:letterLiftAway .9s cubic-bezier(.2,.7,.25,1) both; pointer-events:auto; cursor:pointer; }
     .letter-paper.letter-detached:not(.letter-can-flip) { pointer-events:none; }
@@ -1177,38 +1178,73 @@
         detachLetterFromEnvelope();
       } else {
         loveLetter.style.transform = "";
+        loveLetter.style.transition = "";
       }
     }
 
-    loveLetter.addEventListener("pointerdown", event => {
+    function beginLetterDrag(clientY, pointerId = null) {
       if (!envelopeOpened || letterDetached ||
-          !loveLetter.classList.contains("letter-raised") ||
-          (event.pointerType === "mouse" && event.button > 0)) return;
-
+          !loveLetter.classList.contains("letter-raised")) return false;
       letterDragging = true;
-      letterDragStartY = event.clientY;
+      letterDragStartY = clientY;
       letterDragDelta = 0;
-      letterPointerId = event.pointerId;
+      letterPointerId = pointerId;
       loveLetter.classList.add("dragging");
+      loveLetter.style.transition = "none";
+      return true;
+    }
+
+    // Mouse/pen: Pointer Events are reliable here.
+    loveLetter.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch") return; // touch uses Touch Events below
+      if (event.button > 0 || !beginLetterDrag(event.clientY, event.pointerId)) return;
       try { loveLetter.setPointerCapture(event.pointerId); } catch (_) {}
       event.preventDefault();
     });
 
-    // Listen on window as well as the letter: some mobile browsers retarget or
-    // interrupt captured pointer events while the finger moves near an edge.
     window.addEventListener("pointermove", event => {
-      if (!letterDragging || event.pointerId !== letterPointerId) return;
+      if (!letterDragging || letterPointerId == null ||
+          event.pointerId !== letterPointerId) return;
       updateLetterDrag(event.clientY);
       event.preventDefault();
     }, { passive: false });
 
-    window.addEventListener("pointerup", finishLetterDrag);
-    window.addEventListener("pointercancel", event => {
-      if (!letterDragging || event.pointerId !== letterPointerId) return;
-      // Treat a mobile browser's early pointer-cancel like a release, using
-      // the last recorded finger position rather than snapping the letter back.
-      finishLetterDrag(event);
+    window.addEventListener("pointerup", event => {
+      if (letterDragging && letterPointerId === event.pointerId) finishLetterDrag(event);
     });
+    window.addEventListener("pointercancel", event => {
+      if (letterDragging && letterPointerId === event.pointerId) {
+        // For mouse/pen only; touch cancellation is handled by touchend/cancel.
+        finishLetterDrag(event);
+      }
+    });
+
+    // Mobile: track the actual finger directly. This avoids browsers cancelling
+    // pointer capture when the page or a parent element starts handling a gesture.
+    loveLetter.addEventListener("touchstart", event => {
+      if (!event.changedTouches.length) return;
+      const touch = event.changedTouches[0];
+      if (beginLetterDrag(touch.clientY, null)) event.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener("touchmove", event => {
+      if (!letterDragging || letterPointerId !== null || !event.touches.length) return;
+      const touch = event.touches[0];
+      updateLetterDrag(touch.clientY);
+      event.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener("touchend", event => {
+      if (!letterDragging || letterPointerId !== null) return;
+      if (event.changedTouches.length) updateLetterDrag(event.changedTouches[0].clientY);
+      finishLetterDrag();
+    }, { passive: false });
+
+    window.addEventListener("touchcancel", () => {
+      if (!letterDragging || letterPointerId !== null) return;
+      // Preserve the last finger position; don't snap back on a browser cancel.
+      finishLetterDrag();
+    }, { passive: false });
 
     loveLetter.addEventListener("click", () => {
       if (!letterDetached || !loveLetter.classList.contains("letter-can-flip")) return;
