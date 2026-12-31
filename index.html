@@ -541,7 +541,7 @@
       body {
         /* Показываем правую часть фото: само изображение смещено влево,
            при этом масштабируется по высоте без изменения пропорций. */
-        background-position: right top !important;
+        background-position: left top, right top !important;
         background-size: 100% 100%, auto 100dvh !important;
         background-repeat: no-repeat !important;
       }
@@ -781,83 +781,73 @@
       document.addEventListener("mouseleave", () => { customCursor.style.opacity = "0"; });
       document.addEventListener("mouseenter", () => { customCursor.style.opacity = "1"; });
     }
-    // Touch cursor: track the finger for the full duration of a press/drag.
-    // Use both Pointer Events and Touch Events because some mobile browsers
-    // stop delivering pointermove during scrolling or scene transitions.
+    // Touch cursor: Touch Events own the held state. Pointer cancellation must
+    // never hide the cursor while a finger is still physically on the screen.
     if (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer:coarse)").matches) {
       document.documentElement.classList.add("has-touch-cursor");
-      let touchCursorHideTimer = 0;
-      const activeTouchIds = new Set();
+      let touchHeld = false;
+      let touchHideTimer = 0;
 
-      const cancelTouchCursorHide = () => {
-        if (touchCursorHideTimer) {
-          clearTimeout(touchCursorHideTimer);
-          touchCursorHideTimer = 0;
+      const cancelTouchHide = () => {
+        if (touchHideTimer) {
+          clearTimeout(touchHideTimer);
+          touchHideTimer = 0;
         }
       };
-      const placeTouchCursor = (x, y) => {
+      const moveTouchCursor = (x, y) => {
         customCursor.style.left = x + "px";
         customCursor.style.top = y + "px";
         customCursor.style.opacity = "1";
       };
-      const showTouchCursor = (x, y) => {
-        cancelTouchCursorHide();
-        placeTouchCursor(x, y);
+      const beginTouch = touch => {
+        touchHeld = true;
+        cancelTouchHide();
+        moveTouchCursor(touch.clientX, touch.clientY);
         customCursor.classList.add("cursor-down");
       };
-      const releaseTouchCursor = () => {
-        if (activeTouchIds.size) return;
+      const continueTouch = touch => {
+        if (!touchHeld) return;
+        // Update on every delivered move event, for the complete hold duration.
+        moveTouchCursor(touch.clientX, touch.clientY);
+        customCursor.classList.add("cursor-down");
+      };
+      const endTouch = () => {
+        if (touchHideTimer) clearTimeout(touchHideTimer);
+        touchHeld = false;
         customCursor.classList.remove("cursor-down");
-        cancelTouchCursorHide();
-        // Keep the cursor visible after release; hide only after the linger period.
-        touchCursorHideTimer = window.setTimeout(() => {
-          if (!activeTouchIds.size) customCursor.style.opacity = "0";
-          touchCursorHideTimer = 0;
+        touchHideTimer = window.setTimeout(() => {
+          if (!touchHeld) customCursor.style.opacity = "0";
+          touchHideTimer = 0;
         }, 1400);
       };
 
-      document.addEventListener("pointerdown", event => {
-        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-        activeTouchIds.add(event.pointerId);
-        showTouchCursor(event.clientX, event.clientY);
-      }, { passive:true });
-      document.addEventListener("pointermove", event => {
-        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-        placeTouchCursor(event.clientX, event.clientY);
-        if (activeTouchIds.has(event.pointerId)) customCursor.classList.add("cursor-down");
-      }, { passive:true });
-      const pointerRelease = event => {
-        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-        activeTouchIds.delete(event.pointerId);
-        releaseTouchCursor();
-      };
-      document.addEventListener("pointerup", pointerRelease, { passive:true });
-      document.addEventListener("pointercancel", pointerRelease, { passive:true });
+      // Capture at window level so scene changes and nested interactive elements
+      // cannot intercept the tracking events.
+      window.addEventListener("touchstart", event => {
+        if (event.changedTouches.length) beginTouch(event.changedTouches[0]);
+      }, { passive:true, capture:true });
+      window.addEventListener("touchmove", event => {
+        if (!touchHeld || !event.touches.length) return;
+        // Prefer the active touch that is currently moving; never time-limit tracking.
+        const touch = event.touches[0];
+        continueTouch(touch);
+      }, { passive:true, capture:true });
+      window.addEventListener("touchend", event => {
+        if (event.touches.length === 0) endTouch();
+        else continueTouch(event.touches[0]);
+      }, { passive:true, capture:true });
+      window.addEventListener("touchcancel", event => {
+        if (event.touches.length === 0) endTouch();
+        else continueTouch(event.touches[0]);
+      }, { passive:true, capture:true });
 
-      // Fallback / reinforcement for mobile browsers with unreliable pointermove.
-      document.addEventListener("touchstart", event => {
-        for (const touch of event.changedTouches) {
-          activeTouchIds.add("touch-" + touch.identifier);
-          showTouchCursor(touch.clientX, touch.clientY);
+      // Pointer events provide a second position stream, but do not control the
+      // held state: pointercancel can fire early on mobile even while touch continues.
+      window.addEventListener("pointermove", event => {
+        if (event.pointerType === "touch" || event.pointerType === "pen") {
+          moveTouchCursor(event.clientX, event.clientY);
         }
-      }, { passive:true });
-      document.addEventListener("touchmove", event => {
-        const touch = event.touches[event.touches.length - 1];
-        if (!touch) return;
-        // A held finger always updates the cursor, regardless of how long it is held.
-        placeTouchCursor(touch.clientX, touch.clientY);
-        customCursor.classList.add("cursor-down");
-      }, { passive:true });
-      const touchRelease = event => {
-        for (const touch of event.changedTouches) activeTouchIds.delete("touch-" + touch.identifier);
-        // Pointer Events and Touch Events can both fire for one gesture; allow
-        // either event family to finish without hiding while another finger is down.
-        if (event.touches && event.touches.length) return;
-        activeTouchIds.clear();
-        releaseTouchCursor();
-      };
-      document.addEventListener("touchend", touchRelease, { passive:true });
-      document.addEventListener("touchcancel", touchRelease, { passive:true });
+      }, { passive:true, capture:true });
     }
     // Disable copying page text and the browser text-selection menu.
     ["copy", "cut", "contextmenu", "selectstart"].forEach(type => {
